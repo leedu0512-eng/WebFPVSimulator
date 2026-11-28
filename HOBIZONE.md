@@ -30,6 +30,7 @@ What is different from upstream, all of it kept small so upstream merges stay ea
   M does nothing, settings are normalised to Acro, and no Flight mode row shows.
   Hooks: `items()` and `act()` in `src/ui/ui.js`, the boot in `src/main.js`. A HOBIzone mark in the
   corner links home. WebFPV's code for all of it is still there, switched off.
+- Visit counting: HOBIzone's own Umami on Flyday (website ID eb2984a3-..., no cookies, `data-domains="sim.hobizone.org"`) on `hobizone.html` and `index.html`; the site's CSP must allow https://hobizone.org in script-src and connect-src.
 - `hobizone/sim.css`: HOBIzone's look over the simulator (black, orange, white; Archivo and Big
   Shoulders), Report bug hidden (it reports to WebFPV). index.html's hard-coded pink is now
   `var(--sakura)` (which sim.css makes orange); its title, description, icons and share card say
