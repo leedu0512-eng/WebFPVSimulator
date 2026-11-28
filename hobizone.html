@@ -47,6 +47,19 @@ h1 { margin: 0; font: 900 clamp(48px, 9vw, 104px)/.88 'Big Shoulders Stencil', '
 .facts b { color: var(--text); }
 .facts { display: flex; flex-wrap: wrap; gap: 4px 22px; }
 .week h2:empty { display: none; }
+/* the track's floor plan beside the name (Janno 28.11.2026: "the image of the track ... when one clicks on it,
+   see it as on the kiosk"): drawn by the track viewer's own code (hobizone/track/, copied from tgiFlyDay) */
+.week { grid-template-columns: minmax(0, 1fr) minmax(0, 400px); column-gap: 28px; }
+.week > * { grid-column: 1 / -1; }
+.week > .tag, .week > h2, .week > .facts, .week > .name { grid-column: 1; }
+.week > .plan { grid-column: 2; grid-row: 1 / span 4; align-self: center; }
+.plan { position: relative; display: block; background: #0b0b0b; box-shadow: inset 0 0 0 1px #2a2a2a; clip-path: var(--cut); padding: 8px; text-decoration: none; }
+.plan[hidden] { display: none; }
+.plan svg { display: block; width: 100%; height: auto; --display: 'Big Shoulders', sans-serif; }
+.plan .open { display: block; margin: 6px -8px -8px; background: var(--accent); color: #000; font: 900 16px/1 'Big Shoulders', sans-serif; letter-spacing: .1em; text-transform: uppercase; padding: 9px 12px 8px; text-align: right; }
+.plan .open::after { content: ' →'; }
+.plan:hover, .plan:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); outline: none; }
+@media (max-width: 760px) { .week { grid-template-columns: 1fr; } .week > .plan { grid-column: 1; grid-row: auto; } }
 .go { display: flex; flex-wrap: wrap; gap: 14px; }
 .go a { display: grid; gap: 6px; min-width: min(100%, 280px); flex: 1; padding: 22px 26px; text-decoration: none; background: var(--panel-2); box-shadow: inset 0 0 0 1px #333; clip-path: var(--cut); font: 900 44px/.9 'Big Shoulders Stencil', 'Big Shoulders', sans-serif; text-transform: uppercase; letter-spacing: .02em; }
 .go a:hover { box-shadow: inset 0 0 0 2px var(--accent); }
@@ -120,6 +133,7 @@ footer a { color: var(--muted); }
     <div class="tag" data-t="thisWeek"></div>
     <h2 id="wName"></h2>
     <div class="facts" id="wFacts"></div>
+    <a class="plan" id="wPlan" hidden><span id="wPlanSvg"></span><span class="open" data-t="open3d"></span></a>
     <label class="name"><span data-t="nameLabel"></span><input id="pname" maxlength="24" autocomplete="nickname" spellcheck="false"><small id="pnameNote"></small></label>
     <div class="go">
       <a class="pro" id="wPro"><span data-t="pro"></span><small data-t="proSub"></small></a>
@@ -184,6 +198,7 @@ footer a { color: var(--muted); }
       best3c: 'Parim 3C',
       noTimes: 'Aegu veel pole. Ole esimene!',
       boardSoon: 'Edetabel avatakse peagi.',
+      open3d: 'Vaata 3D-s', planLabel: 'Raja põhiplaan',
     },
     en: {
       title: 'Fly the club track',
@@ -213,6 +228,7 @@ footer a { color: var(--muted); }
       best3c: 'Best 3C',
       noTimes: 'No times yet. Be the first!',
       boardSoon: 'The leaderboard opens soon.',
+      open3d: 'Open in 3D', planLabel: 'Floor plan of the track',
     },
   };
   let lang = 'et';
@@ -246,9 +262,31 @@ footer a { color: var(--muted); }
       $('wEasy').href = flyLink(/^[zj]\.[A-Za-z0-9_-]+$/.test(w.beginner || '') ? w.beginner : w.pro, w.code, 'beginner');
       $('wMore').innerHTML = w.trk ? `<a href="${esc(w.trk)}" download>${esc(t('trk'))}</a>` : '';
     }
+    drawPlan(w);
     const rest = list.slice(1, 11);
     $('earlier').hidden = !rest.length;
     $('list').innerHTML = rest.map((x) => `<li><span class="n">${esc(x.name || x.code || '')}</span><span class="d">${esc(day(x.savedAt))}</span><a href="${flyLink(x.pro, x.code, 'pro')}">${esc(t('fly'))} Pro</a>${x.beginner ? `<a href="${flyLink(x.beginner, x.code, 'beginner')}">${esc(t('beginner'))}</a>` : ''}${x.trk ? `<a href="${esc(x.trk)}" download>.trk</a>` : ''}</li>`).join('');
+  }
+  /* The floor plan of this week's track, from the track as tgiFlyDay saved it (the list's doc), drawn by the
+     viewer's own modules; a click opens the viewer: the hall in 3D and the plan, as on the kiosk. */
+  let planKey = '';
+  function drawPlan(w) {
+    const doc = w && w.doc, box = $('wPlan');
+    if (!doc || typeof doc !== 'object' && typeof doc !== 'string') { box.hidden = true; planKey = ''; return; }
+    const key = lang + JSON.stringify(doc);
+    if (key === planKey) return;
+    planKey = key;
+    const V = '/hobizone/track/';
+    Promise.all([import(V + 'assets/trackgen.js'), import(V + 'assets/trackplan.js')]).then(async ([G, P]) => {
+      const saved = typeof doc === 'string' ? await G.unpackTrack(doc) : doc;
+      const tr = saved && G.rebuild(saved);
+      if (!tr || planKey !== key) { if (!tr) box.hidden = true; return; }
+      const packed = typeof doc === 'string' ? doc : await G.packTrack(saved);
+      $('wPlanSvg').innerHTML = P.planSvg(tr, { turned: true, label: t('planLabel') }).replace(/>◀ PILOTS</, `>◀ ${lang === 'et' ? 'PILOODID' : 'PILOTS'}<`);
+      box.href = `${V}index.html?back=1&week=1&lang=${lang}#t=${packed}`;
+      box.setAttribute('aria-label', `${t('open3d')}: ${w.code || ''}`);
+      box.hidden = false;
+    }).catch(() => { box.hidden = true; });
   }
   // ---------- pilot name (the same storage key the simulator reads) and the leaderboard ----------
   const NAME_KEY = 'webfpv.pilot.name', NAME_RE = /^[\p{L}\p{N}._\- ]{2,24}$/u;
