@@ -15165,6 +15165,27 @@ export async function boot({ loading, bootStart, mapId }) {
       ui.show('paused');
     }
   });
+  /* HOBIzone's copy (Janno 28.11.2026: "why does the music keep playing even if I close the browser?"): the bed
+   * is an audio element, and a phone's browser keeps an audio element playing in the background, with its media
+   * notification, after the page is put away or the browser is swiped off the screen. It stops when the page
+   * hides and comes back where it was when the page does. After the hidden-tab pause above, whose
+   * pause menu starts the menu bed. */
+  let musicWasOn = false;
+  const musicAway = () => {
+    if (audio.music && audio.music.wantPlay) {
+      musicWasOn = true;
+      audio.music.pause();
+    }
+  };
+  window.addEventListener('pagehide', musicAway);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      musicAway();
+    } else if (musicWasOn && audio.music) {
+      musicWasOn = false;
+      audio.music.resume();
+    }
+  });
   let firstFrameMs = -1;
   let frames = 0;
   /* Render statistics for the harness and the frame budget gate. */

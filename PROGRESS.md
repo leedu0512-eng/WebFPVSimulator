@@ -76933,3 +76933,13 @@ refused right when it was set, together with the lap. Now main.js sends the best
 three times the best lap; the board keeps each name's best anyway), and board.js drops a 3C the portal would
 refuse rather than lose the lap. Checked board.js in Node with a stand-in fetch (14 s and 44 s sent with the 3C;
 a 16 s lap with 44 s sends the lap without the 3C) and node --check on main.js. Laps refused before stay lost.
+
+### 2026-11-28 19:35, HOBIzone: the music stops when the page is put away
+
+Janno: "why does the music keep playing even if I close the browser completely?" The bed is an audio element,
+and a phone's browser keeps an audio element playing in the background (with its media notification) after the
+page is put away or the browser swiped off the screen; nothing paused it, and the hidden-tab pause even opens the
+pause menu, whose menu bed starts. main.js now pauses the music on pagehide and on a hidden page (registered
+after the hidden-tab pause, so it also stops the menu bed that pause starts) and resumes it where it was when the
+page comes back. Checked in headless Chromium: playing in flight; pagehide pauses; a hidden page pauses (the
+first try, registered before the pause menu, was resumed by the menu bed); visible again plays. No page errors.
