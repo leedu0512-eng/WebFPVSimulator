@@ -27,7 +27,10 @@ export function cubeCentres(placements, K) {
   const groups = [];
   for (const p of placements) {
     if (p.gear !== 'cube') continue;
-    let c = groups.find((q) => Math.hypot(q.sx / q.n - p.x, q.sz / q.n - p.z) < CUBE.edge * K);
+    /* Four faces a cube, 0.71 or 1 edge from its first face (opposite faces are exactly one edge apart, so the old
+       "under one edge from the running middle" put the far face in a cube of its own: two cubes drawn, Janno
+       28.11.2026 "the cubes show double"). */
+    let c = groups.find((q) => q.faces.length < 4 && Math.hypot(q.faces[0].x - p.x, q.faces[0].z - p.z) < CUBE.edge * K * 1.1);
     if (!c) groups.push((c = { sx: 0, sz: 0, n: 0, faces: [] }));
     c.sx += p.x; c.sz += p.z; c.n += 1; c.faces.push(p);
   }

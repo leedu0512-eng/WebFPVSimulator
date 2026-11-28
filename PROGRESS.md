@@ -76943,3 +76943,11 @@ pause menu, whose menu bed starts. main.js now pauses the music on pagehide and 
 after the hidden-tab pause, so it also stops the menu bed that pause starts) and resumes it where it was when the
 page comes back. Checked in headless Chromium: playing in flight; pagehide pauses; a hidden page pauses (the
 first try, registered before the pause menu, was resumed by the menu bed); visible again plays. No page errors.
+
+### 2026-11-28 19:40, HOBIzone: one fabric cube per cube
+
+Janno: "the cubes now show double". gear.js cubeCentres grouped a cube's four hoops by "under one edge from the
+group's running middle", but a cube's opposite faces are exactly one edge apart, so depending on rounding the far
+face started a group of its own and a second fabric cube was drawn round it. Now a face joins the group whose first
+face is within 1.1 edges, at most four faces a group. The test track here grouped right before and after (rounding
+fell the other way), so the check is a picture of it, not a reproduction.
