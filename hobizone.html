@@ -40,6 +40,7 @@ h1 { margin: 0; font: 900 clamp(48px, 9vw, 104px)/.88 'Big Shoulders Stencil', '
 .week h2 { margin: 0; font: 900 clamp(32px, 5vw, 52px)/1 'Big Shoulders', sans-serif; text-transform: uppercase; }
 .facts { font: 700 18px 'Big Shoulders', sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .facts b { color: var(--text); }
+.facts { display: flex; flex-wrap: wrap; gap: 4px 22px; }
 .week h2:empty { display: none; }
 .go { display: flex; flex-wrap: wrap; gap: 14px; }
 .go a { display: grid; gap: 4px; min-width: min(100%, 280px); flex: 1; padding: 20px 24px; border-radius: 12px; text-decoration: none; background: var(--panel-2); border: 2px solid var(--line); font: 900 34px/1 'Big Shoulders', sans-serif; text-transform: uppercase; letter-spacing: .03em; }
@@ -138,7 +139,7 @@ footer a { color: var(--muted); }
   </section>
 </main>
 <footer>
-  <span data-t="credit"></span> <a href="https://github.com/Mathew-Harvey/WebFPVSimulator" rel="noopener">WebFPV</a> · <a href="/hobizone/SOURCE.html" data-t="source"></a>
+  <span data-t="credit"></span> <a href="https://github.com/Mathew-Harvey/WebFPVSimulator" rel="noopener">WebFPV</a>. <a href="/hobizone/SOURCE.html" data-t="source"></a>
 </footer>
 <script>
 (() => {
@@ -157,7 +158,7 @@ footer a { color: var(--muted); }
       fullText: 'Tahad lennata ka teisi radu ja maailmu? Täielik WebFPV simulaator on tasuta veebis.',
       fullLink: 'Ava täielik WebFPV →',
       credit: 'Põhineb simulaatoril',
-      source: 'lähtekood (GPL)',
+      source: 'Lähtekood (GPL)',
       updated: 'üles pandud {d}',
       pieces: 'elementi', lap: 'ring',
       trk: 'Laadi alla .trk',
@@ -186,7 +187,7 @@ footer a { color: var(--muted); }
       fullText: 'Want other tracks and worlds too? The full WebFPV simulator is free on the web.',
       fullLink: 'Open the full WebFPV →',
       credit: 'Based on the simulator',
-      source: 'source code (GPL)',
+      source: 'Source code (GPL)',
       updated: 'set up {d}',
       pieces: 'pieces', lap: 'lap',
       trk: 'Download .trk',
@@ -226,14 +227,14 @@ footer a { color: var(--muted); }
     if (!w) { $('wName').textContent = ''; $('wFacts').textContent = t('none'); $('wMore').innerHTML = ''; }
     if (w) {
       $('wName').textContent = w.name || w.code || '';
-      $('wFacts').innerHTML = [w.code ? esc(w.code) : '', w.pieces ? `<b>${Number(w.pieces)}</b> ${esc(t('pieces'))}` : '', w.lap ? `${esc(t('lap'))} <b>${Math.round(Number(w.lap))} m</b>` : '', w.savedAt ? esc(t('updated', { d: day(w.savedAt) })) : ''].filter(Boolean).join(' · ');
+      $('wFacts').innerHTML = [w.code && w.code !== (w.name || w.code) ? esc(w.code) : '', w.pieces ? `<b>${Number(w.pieces)}</b> ${esc(t('pieces'))}` : '', w.lap ? `${esc(t('lap'))} <b>${Math.round(Number(w.lap))} m</b>` : '', w.savedAt ? esc(t('updated', { d: day(w.savedAt) })) : ''].filter(Boolean).map((x) => `<span>${x}</span>`).join('');
       $('wPro').href = flyLink(w.pro, w.code, 'pro');
       $('wEasy').href = flyLink(/^[zj]\.[A-Za-z0-9_-]+$/.test(w.beginner || '') ? w.beginner : w.pro, w.code, 'beginner');
       $('wMore').innerHTML = w.trk ? `<a href="${esc(w.trk)}" download>${esc(t('trk'))}</a>` : '';
     }
     const rest = list.slice(1, 11);
     $('earlier').hidden = !rest.length;
-    $('list').innerHTML = rest.map((x) => `<li><span class="n">${esc(x.name || x.code || '')}</span><span class="d">${esc(day(x.savedAt))}</span><a href="${flyLink(x.pro, x.code, 'pro')}">${esc(t('fly'))} · Pro</a>${x.beginner ? `<a href="${flyLink(x.beginner, x.code, 'beginner')}">${esc(t('beginner'))}</a>` : ''}${x.trk ? `<a href="${esc(x.trk)}" download>.trk</a>` : ''}</li>`).join('');
+    $('list').innerHTML = rest.map((x) => `<li><span class="n">${esc(x.name || x.code || '')}</span><span class="d">${esc(day(x.savedAt))}</span><a href="${flyLink(x.pro, x.code, 'pro')}">${esc(t('fly'))} Pro</a>${x.beginner ? `<a href="${flyLink(x.beginner, x.code, 'beginner')}">${esc(t('beginner'))}</a>` : ''}${x.trk ? `<a href="${esc(x.trk)}" download>.trk</a>` : ''}</li>`).join('');
   }
   // ---------- pilot name (the same storage key the simulator reads) and the leaderboard ----------
   const NAME_KEY = 'webfpv.pilot.name', NAME_RE = /^[\p{L}\p{N}._\- ]{2,24}$/u;
