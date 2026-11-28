@@ -76894,3 +76894,18 @@ viewer is copied as is from tgiFlyDay by its tools/copy-viewer.mjs (README in th
 fonts OFL); not WebFPV code, nothing in src/ changed. Needs the portal to put `doc` in the public track list:
 until then the plan box stays hidden and the page looks as before. Checked on the dev server with a made-up
 tracks.json (not committed): plan, click, viewer, Close, phone width, no page errors.
+
+### 2026-11-28 18:40, HOBIzone: flying on a phone fixed
+
+Janno: "the mobile version of the sim is slightly f'ed up". Pictured on a Pixel 7 held both ways (headless
+Chromium, device emulation) and found, all in hobizone/sim.css:
+- The phone's Pause button never showed: the rule that hides Report bug (`.bug-chip:not(.pause-chip)`) also hid
+  `.bug-chip.touch-pause`, the thumb sticks' Pause. A phone pilot had no way out of a flight but the system back.
+  This one predates today's redesign. Now excluded, and styled as the desk's Pause plate.
+- The corner logo sat over the lap plate and the right corner (and where Pause belongs): hidden while flying by
+  touch (`body:has(.touch-fly-on)`, the mark is a child of body and the touch class sits on #ui).
+- The club's big HUD type overrode WebFPV's tight phone layout: the clock back to 28 px, corner values 15 px,
+  smaller plates, the mode chip only in the pack corner as WebFPV puts it there; the speed no longer lands on the
+  pack upright, nor on the logo sideways. The banner hangs 6 px lower, clear of the record line. The turn-sideways
+  hint as a plate.
+Checked by pictures only (front page, loading, flight, pause; both ways); no page errors.

@@ -28,7 +28,7 @@
 }
 
 /* Report bug and feedback go to WebFPV's own board: not from the club's copy. Pause stays. */
-.bug-chip:not(.pause-chip) { display: none !important; }
+.bug-chip:not(.pause-chip):not(.touch-pause) { display: none !important; }   /* Report bug only: the phone's Pause is a bug-chip too */
 
 /* The HOBIzone corner mark over the flight, linking home: the club's logo (mode.js hzMark). */
 .hz-mark { position: fixed; right: 20px; top: 18px; z-index: 30; pointer-events: auto; line-height: 0; opacity: .95; }
@@ -95,9 +95,9 @@
 .screen:not(.screen-fc) .is-lettered .lettered-art { display: none !important; }
 
 /* -- the chips over the flight: Pause and the music -- */
-.bug-chip.pause-chip { border: 0; border-radius: 0; background: rgba(0, 0, 0, .82); color: #fff; clip-path: var(--hz-cut-s);
+.bug-chip.pause-chip, .bug-chip.touch-pause { border: 0; border-radius: 0; background: rgba(0, 0, 0, .82); color: #fff; clip-path: var(--hz-cut-s);
   font: 800 15px/1 var(--hz-label); letter-spacing: .1em; text-transform: uppercase; padding: 0 16px; height: 38px; }
-.bug-chip.pause-chip:hover { background: #ff6b00; color: #000; }
+.bug-chip.pause-chip:hover, .bug-chip.touch-pause:active { background: #ff6b00; color: #000; }
 .music-dock, .music-dock.on-flight { background: rgba(0, 0, 0, .78) !important; box-shadow: none; border: 0; border-radius: 0; clip-path: var(--hz-cut-s); padding: 2px; }
 .music-skip { background: transparent; color: #fff; width: 30px; height: 30px; }
 .music-skip:hover { background: #ff6b00; color: #000; }
@@ -192,3 +192,22 @@
 .results-gates-head, .screen-results .results-plan::before { background: #000; color: #fff; font-family: var(--hz-label); font-size: 13px; }
 .screen-results .results-plan { border: 0 !important; box-shadow: none !important; }
 html[lang="et"] .screen-results .results-plan::before { content: "Rada"; }   /* written in the stylesheet, so the text swap (i18n.js) cannot reach it */
+
+/* -- flying on a phone (Janno 28.11.2026: "the mobile version is slightly f'ed up"). WebFPV's touch layout
+ * (index.html, .touch-fly-on) packs the HUD small: the clock beside its label, the corners one line each, the
+ * right corner clear of Pause. The plates above must not undo that: the corner mark sat over Pause and the
+ * lap plate, the big type pushed the speed onto the pack and the mode chip came back in the right corner. */
+body:has(.touch-fly-on) .hz-mark { display: none; }   /* the mark is a child of body, the touch class sits on #ui */
+.touch-fly-on .osd-clock { padding: 3px 16px 1px; min-width: 0; }
+.touch-fly-on .osd .osd-timer { font-size: 28px; }
+.touch-fly-on .osd-corner { padding: 5px 10px; }
+.touch-fly-on .osd .osd-value { font-size: 15px; }
+.touch-fly-on .osd .osd-right .osd-mode:not(.osd-mode-touch) { display: none; }
+.touch-fly-on .osd .osd-left .osd-mode-touch { display: inline-block; background: #ff6b00; color: #000; font: 900 11px/1 var(--hz-label); letter-spacing: .12em; padding: 3px 6px 2px; margin: 0; }
+.touch-fly-on .osd-gate { font-size: 13px; padding: 3px 9px 2px; margin-top: 2px; }
+.touch-fly-on .osd-best { display: block; margin: 2px 0 0; padding: 2px 7px; font-size: 12px; }
+.touch-fly-on .osd-best:empty { display: none; }
+.touch-fly-on .osd-launch { display: none; }
+.touch-fly-on .osd-sticks { padding: 6px 10px 5px; }
+.touch-fly-on .banner { top: 80px; }   /* clear of "No record yet" under the gate plate */
+.touch-rotate { border-radius: 0; background: rgba(0, 0, 0, .85); box-shadow: none; clip-path: var(--hz-cut-s); color: #ff6b00; font: 800 16px/1 var(--hz-label); letter-spacing: .1em; text-transform: uppercase; padding: 12px 18px 10px; }
