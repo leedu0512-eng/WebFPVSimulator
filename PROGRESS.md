@@ -76922,3 +76922,14 @@ Cubes: Janno says their green indicators look wrong. Pictured a two-face cube in
 glows green from outside, the exit hole green from inside, the side holes dark. Not reproduced yet; asked him what
 he sees. tgiFlyDay's export now orders the faces by the way the cube is flown (it always went back then front;
 every generated cube is flown that way round today, so nothing changes in practice). hobizone/track/ copied again.
+
+### 2026-11-28 19:00, HOBIzone: the best 3C reaches the leaderboard
+
+Janno: Morten flew several laps and his best 3C isn't on the board. The sim posted each lap as lap_ms = the lap
+just flown with three_ms = the best 3C so far, and the portal refuses the whole post when three_ms is under
+3 x lap_ms (contract tgiflyday-tracks.md §3, implausible_three). A best 3C is under three times its own last lap
+whenever that lap was the slowest of the three, and under three times any slower lap after it, so the 3C was
+refused right when it was set, together with the lap. Now main.js sends the best lap so far (a 3C is never under
+three times the best lap; the board keeps each name's best anyway), and board.js drops a 3C the portal would
+refuse rather than lose the lap. Checked board.js in Node with a stand-in fetch (14 s and 44 s sent with the 3C;
+a 16 s lap with 44 s sends the lap without the 3C) and node --check on main.js. Laps refused before stay lost.

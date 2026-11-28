@@ -4716,7 +4716,10 @@ export async function boot({ loading, bootStart, mapId }) {
       syncGhostRow();
       /* HOBIzone's copy: the lap goes to the club's leaderboard under the typed name (src/hobizone/board.js). */
       if (HOBIZONE) {
-        postLap(race.lastLapMs, race.bestThreeMs ? race.bestThreeMs() : null);
+        /* The best lap so far, not the lap just flown: the portal refuses a 3C under three times the lap
+         * sent, which a best 3C is whenever its last lap was its slowest (Morten, 28.11.2026: no 3C on
+         * the board). The board keeps each name's best anyway. */
+        postLap(race.bestLapMs ? race.bestLapMs() ?? race.lastLapMs : race.lastLapMs, race.bestThreeMs ? race.bestThreeMs() : null);
       }
     }
     if (race.lapStartMs != null && race.lapStartMs !== lapStartBefore) {

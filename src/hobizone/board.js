@@ -75,7 +75,8 @@ export function postLap(lapMs, threeMs = null, { post = fetch, now = Date.now() 
     level: cur.level,
     name,
     lap_ms: Math.round(lapMs),
-    three_ms: Number.isFinite(threeMs) && threeMs > 0 ? Math.round(threeMs) : null,
+    /* Never a 3C the portal would refuse the whole lap for (below three times the lap sent). */
+    three_ms: Number.isFinite(threeMs) && threeMs >= 3 * lapMs && threeMs <= 900000 ? Math.round(threeMs) : null,
     client: clientId(),
     at: new Date(now).toISOString(),
   };
