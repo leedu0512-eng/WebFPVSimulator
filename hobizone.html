@@ -63,6 +63,29 @@ h1 { margin: 0; font: 900 clamp(48px, 9vw, 104px)/.88 'Big Shoulders Stencil', '
 .full p { margin: 0; color: var(--muted); max-width: 60ch; line-height: 1.45; }
 .full a { padding: 12px 18px; border-radius: 10px; border: 1px solid var(--text); text-decoration: none; font-weight: 700; white-space: nowrap; }
 .empty { color: var(--muted); }
+.name { display: grid; gap: 6px; max-width: 420px; }
+.name span { font: 800 15px 'Big Shoulders', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.name input { font: 600 20px 'Archivo', sans-serif; padding: 12px 14px; border-radius: 10px; border: 2px solid var(--line); background: #000; color: var(--text); }
+.name input:focus { outline: none; border-color: var(--accent); }
+.name small { color: var(--muted); font-size: 14px; min-height: 1.2em; }
+.name small.bad { color: #ff6b6b; }
+.board { display: grid; gap: 12px; }
+.board-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.board h3 { margin: 0; color: var(--text); font: 800 22px 'Big Shoulders', sans-serif; text-transform: uppercase; letter-spacing: .04em; }
+.board h4 { margin: 0 0 6px; font: 800 16px 'Big Shoulders', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.tabs { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.tabs button { border: 0; background: transparent; color: var(--muted); font: 700 14px 'Archivo', sans-serif; padding: 7px 14px; cursor: pointer; }
+.tabs button[aria-pressed="true"] { background: var(--accent); color: #000; }
+.board-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.board ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; counter-reset: r; }
+.board li { counter-increment: r; display: flex; gap: 10px; align-items: baseline; padding: 8px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+.board li::before { content: counter(r); font: 800 18px 'Big Shoulders', sans-serif; color: var(--muted); min-width: 1.4em; }
+.board li .who { flex: 1; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.board li .ms { font: 800 20px 'Big Shoulders', sans-serif; font-variant-numeric: tabular-nums; }
+.board li.me { border-color: var(--accent); }
+.board li.none { color: var(--muted); }
+.board li.none::before { content: ''; min-width: 0; }
+.muted { color: var(--muted); margin: 0; }
 footer { max-width: 1040px; margin: 0 auto; padding: 0 20px 30px; color: var(--muted); font-size: 13px; line-height: 1.5; }
 footer a { color: var(--muted); }
 </style>
@@ -84,6 +107,7 @@ footer a { color: var(--muted); }
     <div class="tag" data-t="thisWeek"></div>
     <h2 id="wName"></h2>
     <div class="facts" id="wFacts"></div>
+    <label class="name"><span data-t="nameLabel"></span><input id="pname" maxlength="24" autocomplete="nickname" spellcheck="false"><small id="pnameNote"></small></label>
     <div class="go">
       <a class="pro" id="wPro"><span data-t="pro"></span><small data-t="proSub"></small></a>
       <a id="wEasy"><span data-t="beginner"></span><small data-t="beginnerSub"></small></a>
@@ -91,6 +115,14 @@ footer a { color: var(--muted); }
     <div class="more" id="wMore"></div>
   </section>
   <p class="empty" id="none" hidden data-t="none"></p>
+  <section class="board" id="board" hidden>
+    <div class="board-head"><h3 data-t="boardTitle"></h3><span class="tabs" id="boardTabs"><button type="button" data-lv="pro">Pro</button><button type="button" data-lv="beginner" data-t="beginner"></button></span></div>
+    <div class="board-cols">
+      <div><h4 data-t="bestLap"></h4><ol id="bLap"></ol></div>
+      <div><h4 data-t="best3c"></h4><ol id="b3c"></ol></div>
+    </div>
+    <p class="muted" id="boardNote"></p>
+  </section>
   <section class="how">
     <h3 data-t="howTitle"></h3>
     <p data-t="how1"></p>
@@ -130,6 +162,15 @@ footer a { color: var(--muted); }
       pieces: 'elementi', lap: 'ring',
       trk: 'Laadi alla .trk',
       fly: 'Lenda',
+      nameLabel: 'Sinu piloodinimi edetabeli jaoks',
+      nameHint: 'Iga sinu lennatud ring läheb selle nime all edetabelisse.',
+      nameEmpty: 'Ilma nimeta ringid edetabelisse ei lähe.',
+      nameBad: '2 kuni 24 tähte, numbrit, tühikut, punkti, alakriipsu või sidekriipsu.',
+      boardTitle: 'Selle nädala edetabel',
+      bestLap: 'Parim ring',
+      best3c: 'Parim 3C',
+      noTimes: 'Aegu veel pole. Ole esimene!',
+      boardSoon: 'Edetabel avatakse peagi.',
     },
     en: {
       title: 'Fly the club track',
@@ -150,6 +191,15 @@ footer a { color: var(--muted); }
       pieces: 'pieces', lap: 'lap',
       trk: 'Download .trk',
       fly: 'Fly',
+      nameLabel: 'Your pilot name for the leaderboard',
+      nameHint: 'Every lap you fly goes on the leaderboard under this name.',
+      nameEmpty: 'Laps flown without a name don\'t go on the leaderboard.',
+      nameBad: '2 to 24 letters, digits, spaces, dots, underscores or hyphens.',
+      boardTitle: 'This week\'s leaderboard',
+      bestLap: 'Best lap',
+      best3c: 'Best 3C',
+      noTimes: 'No times yet. Be the first!',
+      boardSoon: 'The leaderboard opens soon.',
     },
   };
   let lang = 'et';
@@ -158,13 +208,14 @@ footer a { color: var(--muted); }
   const t = (k, v = {}) => (T[lang][k] || T.en[k] || k).replace(/\{(\w+)\}/g, (_, n) => (v[n] ?? ''));
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const $ = (id) => document.getElementById(id);
-  const flyLink = (payload) => `/index.html?map=custom&craft=whoop65&fly=1#hz=${payload}`;
+  const flyLink = (payload, code = '', lv = 'pro') => `/index.html?map=custom&craft=whoop65&fly=1#hz=${payload}${code ? `&code=${encodeURIComponent(code)}&lv=${lv}` : ''}`;
   const day = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : `${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`; };
   let data = null;
   function render() {
     document.documentElement.lang = lang;
     for (const b of document.querySelectorAll('.lang button')) b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
     for (const n of document.querySelectorAll('[data-t]')) n.textContent = t(n.dataset.t);
+    if (typeof nameNote === 'function') { nameNote(); drawBoard(); }
     const list = (data && Array.isArray(data.tracks) ? data.tracks : []).filter((x) => x && typeof x.pro === 'string' && /^[zj]\.[A-Za-z0-9_-]+$/.test(x.pro));
     const w = list[0];
     /* No track yet: the card stays, its buttons dimmed and dead, with the line saying why (Janno 28.11.2026:
@@ -176,13 +227,57 @@ footer a { color: var(--muted); }
     if (w) {
       $('wName').textContent = w.name || w.code || '';
       $('wFacts').innerHTML = [w.code ? esc(w.code) : '', w.pieces ? `<b>${Number(w.pieces)}</b> ${esc(t('pieces'))}` : '', w.lap ? `${esc(t('lap'))} <b>${Math.round(Number(w.lap))} m</b>` : '', w.savedAt ? esc(t('updated', { d: day(w.savedAt) })) : ''].filter(Boolean).join(' · ');
-      $('wPro').href = flyLink(w.pro);
-      $('wEasy').href = flyLink(/^[zj]\.[A-Za-z0-9_-]+$/.test(w.beginner || '') ? w.beginner : w.pro);
+      $('wPro').href = flyLink(w.pro, w.code, 'pro');
+      $('wEasy').href = flyLink(/^[zj]\.[A-Za-z0-9_-]+$/.test(w.beginner || '') ? w.beginner : w.pro, w.code, 'beginner');
       $('wMore').innerHTML = w.trk ? `<a href="${esc(w.trk)}" download>${esc(t('trk'))}</a>` : '';
     }
     const rest = list.slice(1, 11);
     $('earlier').hidden = !rest.length;
-    $('list').innerHTML = rest.map((x) => `<li><span class="n">${esc(x.name || x.code || '')}</span><span class="d">${esc(day(x.savedAt))}</span><a href="${flyLink(x.pro)}">${esc(t('fly'))} · Pro</a>${x.beginner ? `<a href="${flyLink(x.beginner)}">${esc(t('beginner'))}</a>` : ''}${x.trk ? `<a href="${esc(x.trk)}" download>.trk</a>` : ''}</li>`).join('');
+    $('list').innerHTML = rest.map((x) => `<li><span class="n">${esc(x.name || x.code || '')}</span><span class="d">${esc(day(x.savedAt))}</span><a href="${flyLink(x.pro, x.code, 'pro')}">${esc(t('fly'))} · Pro</a>${x.beginner ? `<a href="${flyLink(x.beginner, x.code, 'beginner')}">${esc(t('beginner'))}</a>` : ''}${x.trk ? `<a href="${esc(x.trk)}" download>.trk</a>` : ''}</li>`).join('');
+  }
+  // ---------- pilot name (the same storage key the simulator reads) and the leaderboard ----------
+  const NAME_KEY = 'webfpv.pilot.name', NAME_RE = /^[\p{L}\p{N}._\- ]{2,24}$/u;
+  const cleanName = (v) => String(v || '').trim().replace(/\s+/g, ' ');
+  let myName = ''; try { myName = localStorage.getItem(NAME_KEY) || ''; } catch (e) { /* no storage */ }
+  $('pname').value = myName;
+  function nameNote() {
+    const v = cleanName($('pname').value), n = $('pnameNote');
+    n.classList.toggle('bad', !!v && !NAME_RE.test(v));
+    n.textContent = !v ? t('nameEmpty') : NAME_RE.test(v) ? t('nameHint') : t('nameBad');
+  }
+  $('pname').addEventListener('input', () => {
+    const v = cleanName($('pname').value);
+    try { if (!v) localStorage.removeItem(NAME_KEY); else if (NAME_RE.test(v)) localStorage.setItem(NAME_KEY, v); } catch (e) { /* no storage */ }
+    if (NAME_RE.test(v)) myName = v;
+    nameNote(); drawBoard();
+  });
+  let boardData = null, boardLv = 'pro', boardCode = '';
+  try { boardLv = localStorage.getItem('hzsim.boardLv') === 'beginner' ? 'beginner' : 'pro'; } catch (e) { /* no storage */ }
+  const secs = (ms) => (ms / 1000).toFixed(2) + ' s';
+  function rows(list) {
+    if (!Array.isArray(list) || !list.length) return `<li class="none">${esc(t('noTimes'))}</li>`;
+    return list.slice(0, 10).map((r) => `<li class="${r.name === myName ? 'me' : ''}"><span class="who">${esc(r.name)}</span><span class="ms">${esc(secs(Number(r.ms)))}</span></li>`).join('');
+  }
+  function drawBoard() {
+    for (const b of document.querySelectorAll('#boardTabs button')) b.setAttribute('aria-pressed', String(b.dataset.lv === boardLv));
+    if (!boardCode) { $('board').hidden = true; return; }
+    $('board').hidden = false;
+    const lv = boardData && boardData[boardLv];
+    $('bLap').innerHTML = rows(lv && lv.lap);
+    $('b3c').innerHTML = rows(lv && lv.three);
+    $('boardNote').textContent = boardData ? '' : t('boardSoon');
+  }
+  $('boardTabs').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    boardLv = b.dataset.lv; try { localStorage.setItem('hzsim.boardLv', boardLv); } catch (err) { /* no storage */ }
+    drawBoard();
+  });
+  function loadBoard(code) {
+    boardCode = code || '';
+    if (!boardCode) { drawBoard(); return; }
+    fetch(`/api/hz/tgiflyday/sim-board?track=${encodeURIComponent(boardCode)}`, { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null)).then((d) => { boardData = d && typeof d === 'object' ? d : null; drawBoard(); })
+      .catch(() => { boardData = null; drawBoard(); });
   }
   document.querySelector('.lang').addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
@@ -190,7 +285,7 @@ footer a { color: var(--muted); }
     render();
   });
   render();
-  fetch('/tracks.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((d) => { data = d; render(); }).catch(() => {});
+  fetch('/tracks.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((d) => { data = d; render(); const w = d && Array.isArray(d.tracks) && d.tracks[0]; loadBoard(w && w.code); }).catch(() => {});
 })();
 </script>
 </body>

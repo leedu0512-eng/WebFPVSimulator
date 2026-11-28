@@ -76868,3 +76868,4 @@ their types (the stylesheet was refused as octet-stream locally). Not run: npm r
 plant, ABI or build change) and the shell checks (they load the bare page, which now redirects).
 - Acro only, Janno 28.11.2026 ("no angle mode in the sim"): wantAngleMode returns false in HOBIzone's copy, the M key and the Flight mode rows are off, stored settings are normalised to Acro. Checked: a stored Angle comes back as Acro, the pause menu has no Flight mode row.
 - Umami counter on both pages (website project's ID, 28.11.2026); front page: an empty Earlier tracks section really hides now ([hidden] beat by display: grid).
+- Leaderboard client: name field and board on the front page, every finished lap posted under the typed name (src/hobizone/board.js). Checked against stand-in doors in headless Chromium: the link carries code and level, a lap posts {track, level, name, lap_ms, three_ms}, the board draws, the pilot's own row is marked.

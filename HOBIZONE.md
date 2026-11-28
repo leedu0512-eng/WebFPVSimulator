@@ -31,6 +31,12 @@ What is different from upstream, all of it kept small so upstream merges stay ea
   Hooks: `items()` and `act()` in `src/ui/ui.js`, the boot in `src/main.js`. A HOBIzone mark in the
   corner links home. WebFPV's code for all of it is still there, switched off.
 - Visit counting: HOBIzone's own Umami on Flyday (website ID eb2984a3-..., no cookies, `data-domains="sim.hobizone.org"`) on `hobizone.html` and `index.html`; the site's CSP must allow https://hobizone.org in script-src and connect-src.
+- Leaderboard (Janno 28.11.2026: "let them type in their names"): the front page has a pilot name field
+  (stored as the simulator's own `webfpv.pilot.name`; Estonian letters allowed, `src/share/pilot.js`)
+  and this week's board (Pro / Beginner, best lap and best 3C) from `GET /api/hz/tgiflyday/sim-board`.
+  Track links carry `&code=HZ-...&lv=pro|beginner`; `src/hobizone/board.js` keeps them and posts every
+  finished lap with the 3C so far to `POST /api/hz/tgiflyday/sim-lap` (hook in `ghostOnRaceStep`,
+  src/main.js). Both doors are the portal's, proxied on the sim's host. No name, no post.
 - `hobizone/sim.css`: HOBIzone's look over the simulator (black, orange, white; Archivo and Big
   Shoulders), Report bug hidden (it reports to WebFPV). index.html's hard-coded pink is now
   `var(--sakura)` (which sim.css makes orange); its title, description, icons and share card say

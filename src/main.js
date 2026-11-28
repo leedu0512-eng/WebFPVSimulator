@@ -45,6 +45,7 @@
  */
 
 import { HOBIZONE, hzBootRedirect, hzMark } from './hobizone/mode.js';
+import { postLap } from './hobizone/board.js';
 import * as THREE from 'three';
 import { buildShell } from './render/shell.js';
 import { applyLook } from './render/look.js';
@@ -4709,6 +4710,10 @@ export async function boot({ loading, bootStart, mapId }) {
        * below may replace ghostLap with the lap just recorded. */
       ghostChased = ghostLap;
       syncGhostRow();
+      /* HOBIzone's copy: the lap goes to the club's leaderboard under the typed name (src/hobizone/board.js). */
+      if (HOBIZONE) {
+        postLap(race.lastLapMs, race.bestThreeMs ? race.bestThreeMs() : null);
+      }
     }
     if (race.lapStartMs != null && race.lapStartMs !== lapStartBefore) {
       /* A lap just began, at the crossing this frame contains. */

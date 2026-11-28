@@ -26,6 +26,7 @@
 
 import { decodeTrack } from '../trackbuilder/sharelink.js';
 import { writeShareImport } from './session.js';
+import { rememberCurrent } from '../hobizone/board.js';
 
 export const HOBIZONE_KEY = 'hz';
 const MAX_HASH = 1024 * 1024;
@@ -58,6 +59,7 @@ export async function adoptHobizoneFromLocation() {
   if (!payload) {
     return null;
   }
+  rememberCurrent(window.location.hash);
   const doc = await decodeTrack(payload);
   if (!doc) {
     throw new Error('That HOBIzone track link was cut short or damaged. Open it again from sim.hobizone.org.');
