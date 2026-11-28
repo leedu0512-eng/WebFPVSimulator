@@ -34,7 +34,9 @@ export function dressHobizoneRoom(scene, from, { y0, K, colliders, course = null
   const group = new THREE.Group();
   group.name = 'hobizone-hall';
   const V = (x, y, z) => new THREE.Vector3(x - HALL.w / 2, z, -(y - HALL.l / 2));
-  buildHall(group, V);
+  /* This week's thank-you names on the orange wall (Janno 28.11.2026), from the portal's public list through
+   * this host; no list, no names. */
+  buildHall(group, V, { names: fetch('/api/hz/tgiflyday/wall-names', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((d) => (Array.isArray(d && d.names) ? d.names : [])).catch(() => []) });
   group.scale.setScalar(K);
   group.position.y = y0;
   scene.add(group);
