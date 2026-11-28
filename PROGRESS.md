@@ -76951,3 +76951,15 @@ group's running middle", but a cube's opposite faces are exactly one edge apart,
 face started a group of its own and a second fabric cube was drawn round it. Now a face joins the group whose first
 face is within 1.1 edges, at most four faces a group. The test track here grouped right before and after (rounding
 fell the other way), so the check is a picture of it, not a reproduction.
+
+### 2026-11-28 19:50, HOBIzone: social image, icons and app manifest for sim.hobizone.org
+
+Janno: "make the necessary social images and so on for sim.hobizone.org". hobizone/og.jpg (1200 x 630): the club's
+hall in 3D with a track (rendered by tgiFlyDay's track viewer), the club logo with a SIM plate, "Lenda klubi rada" in
+the stencil face, "Fly the club track", sim.hobizone.org; its source in hobizone/og-source/. The front page gets
+canonical, Open Graph and Twitter card tags (Estonian first, English alongside), the full icon set and
+hobizone/site.webmanifest (installable, landscape, black); the simulator page's own tags now point at this image
+instead of webfpv.org's og.jpg, with a HOBIzone description. Icons: the club's dark family from the hub
+(files/icons, the same black-and-orange set as tgiFlyDay), plus root favicon.ico and apple-touch-icon.png
+replaced, which browsers ask for without a link tag. Checked: every file served 200 on the dev server, the
+manifest parses. Not checked: a real share preview (needs the deploy; Facebook's Sharing Debugger re-reads it).
