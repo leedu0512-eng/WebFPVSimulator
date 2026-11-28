@@ -33,7 +33,9 @@ export function hzItems(screen, items) {
   if (!HOBIZONE || !Array.isArray(items)) {
     return items;
   }
-  const kept = items.filter((it) => !(it && typeof it.action === 'string' && (OFF.has(it.action) || it.action.startsWith('fight-'))));
+  const kept = items.filter((it) => !(it && ((typeof it.action === 'string' && (OFF.has(it.action) || it.action.startsWith('fight-')))
+    /* Acro only (Janno 28.11.2026: "no angle mode in the sim"): no Flight mode row anywhere. */
+    || it.label === 'Flight mode')));
   const out = [];
   for (let i = 0; i < kept.length; i += 1) {
     const it = kept[i];

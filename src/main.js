@@ -44,7 +44,7 @@
  * along with WebFPVSimulator. If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { hzBootRedirect, hzMark } from './hobizone/mode.js';
+import { HOBIZONE, hzBootRedirect, hzMark } from './hobizone/mode.js';
 import * as THREE from 'three';
 import { buildShell } from './render/shell.js';
 import { applyLook } from './render/look.js';
@@ -8772,6 +8772,10 @@ export async function boot({ loading, bootStart, mapId }) {
 
   /* key: flightModeSetting(), when the caller already has it. */
   function wantAngleMode(key = null) {
+    /* HOBIzone's copy: Acro only, on every input (Janno 28.11.2026: "no angle mode in the sim"). */
+    if (HOBIZONE) {
+      return false;
+    }
     if (crashflipOn || turtleRecover) {
       return false;
     }
@@ -11474,7 +11478,7 @@ export async function boot({ loading, bootStart, mapId }) {
       return;
     }
     /* Angle or Acro, from the keyboard. See flipFlightMode. */
-    if (code === 'KeyM' && ui.screen === 'flight' && mode === 'flight') {
+    if (code === 'KeyM' && ui.screen === 'flight' && mode === 'flight' && !HOBIZONE) {
       flipFlightMode();
       return;
     }

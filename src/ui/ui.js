@@ -2263,6 +2263,11 @@ export function loadSettings() {
   if (s.keyRaceMode !== 'acro') {
     s.keyRaceMode = 'angle';
   }
+  /* HOBIzone's copy: Acro only (src/hobizone/mode.js). */
+  if (HOBIZONE) {
+    s.flightMode = 'acro';
+    s.keyRaceMode = 'acro';
+  }
   /* A blob saved before hasFlown existed belongs to somebody who has been
    * here, and detectFirstRun has always called them returning. Without this
    * the default false would be written back on the next save and a veteran

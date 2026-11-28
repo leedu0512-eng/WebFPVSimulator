@@ -26,6 +26,8 @@ What is different from upstream, all of it kept small so upstream merges stay ea
   track link (anything else goes to `/`, the front page); menus drop every row that leads out of the
   club's tracks (other maps and tracks, the board, rooms, mini games, the builder, sharing, WebFPV's
   feedback and support links), and "Quit to title" is "Back to the HOBIzone tracks" (goes to `/`).
+  Acro only (Janno 28.11.2026: "no angle mode in the sim"): `wantAngleMode` in main.js always says no,
+  M does nothing, settings are normalised to Acro, and no Flight mode row shows.
   Hooks: `items()` and `act()` in `src/ui/ui.js`, the boot in `src/main.js`. A HOBIzone mark in the
   corner links home. WebFPV's code for all of it is still there, switched off.
 - `hobizone/sim.css`: HOBIzone's look over the simulator (black, orange, white; Archivo and Big
