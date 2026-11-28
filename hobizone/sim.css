@@ -30,11 +30,9 @@
 /* Report bug and feedback go to WebFPV's own board: not from the club's copy. Pause stays. */
 .bug-chip:not(.pause-chip) { display: none !important; }
 
-/* The HOBIzone corner mark over the flight, linking home. */
-.hz-mark { position: fixed; right: 20px; top: 18px; z-index: 30; pointer-events: auto; text-decoration: none;
-  font: 900 20px/1 'Big Shoulders Stencil', 'Big Shoulders', Impact, sans-serif; color: #fff; letter-spacing: .02em;
-  text-shadow: 0 1px 0 #000, 0 0 6px rgba(0,0,0,.6); opacity: .85; }
-.hz-mark b { color: #ff6b00; }
+/* The HOBIzone corner mark over the flight, linking home: the club's logo (mode.js hzMark). */
+.hz-mark { position: fixed; right: 20px; top: 18px; z-index: 30; pointer-events: auto; line-height: 0; opacity: .95; }
+.hz-mark img { display: block; height: 24px; width: auto; filter: drop-shadow(0 1px 2px rgba(0,0,0,.7)); }
 .hz-mark:hover { opacity: 1; }
 
 /* The primary row (Resume, Fly) in the club's orange rather than WebFPV's mint. */
@@ -42,3 +40,155 @@
 .row-primary .row-label { color: #ff6b00; }
 .row-primary.on { background: #ff6b00; border-left-color: #fff; color: #000; }
 .row-primary.on .row-label { color: #000; }
+
+/* ==== The club's look (Janno 28.11.2026: the mockup "HOBIzone sim redesign", approved) ====================
+ * Panels and buttons are race plates: black and dark grey, two corners cut, a chequered strip along the top
+ * of a main panel; the cursor and the main button orange; big words in Big Shoulders Stencil, labels in
+ * Big Shoulders, text in Archivo. The Betaflight bench (.screen-fc) keeps its own look. */
+:root {
+  --hz-cut: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+  --hz-cut-s: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px));
+  --hz-chq: linear-gradient(45deg, #fff 25%, transparent 25%, transparent 75%, #fff 75%) 0 0 / 10px 10px,
+            linear-gradient(45deg, #fff 25%, transparent 25%, transparent 75%, #fff 75%) 5px 5px / 10px 10px, #000;
+  --hz-label: 'Big Shoulders', 'Archivo', sans-serif;
+  --hz-stencil: 'Big Shoulders Stencil', 'Big Shoulders', Impact, sans-serif;
+}
+
+/* -- the menus: one dark plate with a chequered strip, rows in Big Shoulders -- */
+.screen:not(.screen-fc) .menu { background: #111 !important; box-shadow: none !important; border-top: 0 !important; border-radius: 0 !important;
+  clip-path: var(--hz-cut); padding-top: 20px; position: relative; }
+.screen:not(.screen-fc) .menu::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 10px; background: var(--hz-chq); pointer-events: none; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%); }
+.screen:not(.screen-fc) .row { font-family: var(--hz-label); font-weight: 700; font-size: clamp(18px, 1.9vw, 23px); letter-spacing: .02em; color: #fff;
+  border-left: 0; padding-left: 22px; margin: 0 10px; }
+.screen:not(.screen-fc) .row.on { background: #1f1f1f; box-shadow: inset 0 0 0 2px #ff6b00; clip-path: var(--hz-cut-s); color: #fff; }
+.screen:not(.screen-fc) .row-primary { background: #ff6b00; box-shadow: none; clip-path: var(--hz-cut-s); color: #000; font-weight: 900; }
+.screen:not(.screen-fc) .row-primary .row-label { color: #000; }
+.screen:not(.screen-fc) .row-primary.on { background: #ff6b00; box-shadow: inset 0 0 0 2px #fff; color: #000; }
+.screen:not(.screen-fc) .row-primary.on .row-label { color: #000; text-shadow: none; }
+.screen:not(.screen-fc) .row-value, .screen:not(.screen-fc) .drop-btn { font-family: var(--hz-label); font-weight: 800; font-size: .9em; letter-spacing: .04em; color: #ff6b00; }
+.screen:not(.screen-fc) .row-nav::after { color: #6b6b6b; }
+.screen:not(.screen-fc) .row-nav.on::after { color: #ff6b00; }
+.screen:not(.screen-fc) .menu-section { font-family: var(--hz-label); font-weight: 800; font-size: 14px; letter-spacing: .2em; color: #9a9a9a;
+  border-bottom: 0; border-top: 1px solid #262626; margin: 10px 0 2px; padding: 14px 22px 6px 32px; }
+.screen:not(.screen-fc) .menu-scroll > .menu-section:first-child, .screen:not(.screen-fc) .menu > .menu-section:first-child { border-top: 0; margin-top: 0; }
+.screen:not(.screen-fc) .sw-seg { font-family: var(--hz-label); font-weight: 800; letter-spacing: .1em; color: #9a9a9a; border-radius: 0; }
+.screen:not(.screen-fc) .sw-seg.on { background: #ff6b00; color: #000; }
+.screen:not(.screen-fc) .row-switch { background: #000; box-shadow: inset 0 0 0 1px #333; border-radius: 0; }
+.screen:not(.screen-fc) .row-num { background: #000; box-shadow: inset 0 0 0 1px #333; border-radius: 0; color: #ff6b00; font-family: var(--hz-label); font-weight: 900; }
+.screen:not(.screen-fc) .row-num:focus { box-shadow: inset 0 0 0 1px #ff6b00; color: #fff; }
+.screen:not(.screen-fc) .row-num-unit { color: #9a9a9a; font-family: var(--hz-label); font-weight: 700; }
+.row-range::-webkit-slider-runnable-track { border-radius: 0; background: #333; }
+.row-range::-moz-range-track { border-radius: 0; background: #333; }
+.row-range::-webkit-slider-thumb { border-radius: 0; width: 12px; height: 16px; margin-top: -6px; background: #ff6b00; box-shadow: 0 0 0 1px #000; }
+.row-range::-moz-range-thumb { border-radius: 0; width: 12px; height: 16px; background: #ff6b00; box-shadow: 0 0 0 1px #000; }
+.row-range:focus-visible { outline-color: #ff6b00; }
+.screen:not(.screen-fc) .menu-help { background: rgba(17, 17, 17, .94); border-left: 0; clip-path: var(--hz-cut); padding: 16px 20px; color: #d6d6d6; font-size: 15px; }
+.screen:not(.screen-fc) .menu-help:empty { padding: 0; background: none; }
+.screen:not(.screen-fc) .screen-lede { color: #bdbdbd; }
+.crumb { font-family: var(--hz-label); font-weight: 800; font-size: 15px; letter-spacing: .14em; }
+.crumb-here { color: #fff; }
+.frame-chip { border-radius: 0; background: #1a1a1a; box-shadow: inset 0 0 0 1px #333; font-family: var(--hz-label); font-weight: 700; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: #bdbdbd; }
+
+/* -- the screens' titles: the stencil word itself, not the comic lettering painted on a canvas -- */
+.screen:not(.screen-fc) .is-lettered { -webkit-text-fill-color: #fff !important; color: #fff; font-family: var(--hz-stencil) !important; font-weight: 900 !important; font-style: normal !important;
+  text-transform: uppercase; letter-spacing: .03em; text-shadow: none !important; }
+.screen:not(.screen-fc) .is-lettered .lettered-art { display: none !important; }
+
+/* -- the chips over the flight: Pause and the music -- */
+.bug-chip.pause-chip { border: 0; border-radius: 0; background: rgba(0, 0, 0, .82); color: #fff; clip-path: var(--hz-cut-s);
+  font: 800 15px/1 var(--hz-label); letter-spacing: .1em; text-transform: uppercase; padding: 0 16px; height: 38px; }
+.bug-chip.pause-chip:hover { background: #ff6b00; color: #000; }
+.music-dock, .music-dock.on-flight { background: rgba(0, 0, 0, .78) !important; box-shadow: none; border: 0; border-radius: 0; clip-path: var(--hz-cut-s); padding: 2px; }
+.music-skip { background: transparent; color: #fff; width: 30px; height: 30px; }
+.music-skip:hover { background: #ff6b00; color: #000; }
+.music-title { background: transparent; color: #fff; font: 700 14px/1 var(--hz-label); letter-spacing: .06em; text-transform: uppercase; }
+.music-title:hover { background: #ff6b00; color: #000; }
+
+/* -- the flight's instruments, each on a black plate -- */
+.osd-clock { display: inline-block; background: rgba(0, 0, 0, .8); clip-path: var(--hz-cut); padding: 6px 28px 2px; min-width: 150px; }
+.osd-timer { font-family: var(--hz-stencil); font-weight: 900; font-size: 58px; text-shadow: none; font-variant-numeric: tabular-nums; }
+.osd-timer.waiting { color: #fff; }
+.osd .osd-label { font-family: var(--hz-label); font-weight: 800; letter-spacing: .22em; color: #9a9a9a; text-shadow: none; }
+.osd-gate { display: table; margin: 6px auto 0; background: #ff6b00; color: #000; clip-path: var(--hz-cut-s); font: 900 17px/1 var(--hz-label); letter-spacing: .08em; padding: 5px 12px 4px; text-shadow: none; }
+.osd-best { display: table; margin: 4px auto 0; background: rgba(0, 0, 0, .7); padding: 3px 9px; color: #d0d0d0; text-shadow: none; }
+.osd-best:empty { display: none; }
+.osd-corner { background: rgba(0, 0, 0, .8); clip-path: var(--hz-cut); padding: 10px 14px 12px; text-shadow: none; box-sizing: border-box; }
+.osd .osd-value { font-family: var(--hz-stencil); font-weight: 900; font-size: 28px; text-shadow: none; }
+.osd .osd-sub { text-shadow: none; color: #d0d0d0; }
+.osd .osd-mode:not(.osd-mode-touch) { display: inline-block; background: #ff6b00; color: #000; font: 900 13px/1 var(--hz-label); letter-spacing: .14em; padding: 3px 8px 2px; margin: 4px 0 6px; }
+.osd .bar { height: 6px; background: #333; border-radius: 0; }
+.osd-launch { background: #ff6b00; color: #000; clip-path: var(--hz-cut); font-family: var(--hz-label); font-weight: 900; letter-spacing: .04em; padding: 8px 24px 6px; text-shadow: none; white-space: pre-line; text-align: center; }
+.osd-launch.is-go { background: #22c55e; color: #000; }
+.osd-sticks { background: rgba(0, 0, 0, .8); clip-path: var(--hz-cut); padding: 10px 14px 8px; }
+.osd-gimbal-plate { border-radius: 0; background: transparent; box-shadow: inset 0 0 0 1px #444; }
+.osd .osd-gimbal-cap, .osd .osd-air-cap { background: none; font-family: var(--hz-label); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.osd-air-end { font-family: var(--hz-label); font-weight: 700; color: #9a9a9a; text-shadow: none; }
+.osd-air-cap { color: #fff; }
+.osd-air-cap.is-stock { color: #9a9a9a; }
+.lock-dist { font-family: var(--hz-label); font-weight: 900; font-size: 15px; }
+
+/* -- the messages over the flight (take off, countdown, lap called): an orange plate -- */
+.banner:not(.panel) { background: #ff6b00; color: #000 !important; clip-path: var(--hz-cut); font-family: var(--hz-label) !important; font-weight: 900 !important;
+  letter-spacing: .03em !important; text-transform: uppercase; text-shadow: none !important; padding: 8px 24px 6px; line-height: 1.15; }
+.banner:not(.panel):empty { background: none; padding: 0; }
+.banner.panel { background: rgba(17, 17, 17, .94) !important; box-shadow: none !important; border-radius: 0 !important; clip-path: var(--hz-cut); }
+
+/* -- the loading screen: the logo and the stamp, a dark plate, the orange bar -- */
+#loading { background: url(/hobizone/img/stamp.svg) center calc(50% - 235px) / 118px auto no-repeat, #000 !important; }
+@media (max-height: 700px) { #loading { background: #000 !important; } }
+.loading-panel::before { background: #111 !important; border: 0 !important; box-shadow: none !important; transform: none !important; clip-path: var(--hz-cut); }
+.loading-panel::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 10px; z-index: -1; background: var(--hz-chq); clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%); }
+.loading-sweep { background: linear-gradient(90deg, transparent, rgba(255, 107, 0, .35), transparent) !important; }
+.loading-panel { padding-top: 34px; }
+.loading-mark { font-size: 0 !important; color: transparent !important; text-shadow: none !important; width: min(300px, 70vw); height: 48px;
+  background: url(/hobizone/img/logo-on-dark.svg) center / contain no-repeat; }
+.loading-mark b { display: none; }
+.loading-stage { font: 900 clamp(28px, 3.4vw, 40px)/1 var(--hz-stencil) !important; color: #fff !important; letter-spacing: .04em; margin-top: 22px; }
+.loading-joke { background: #000; color: #e6e6e6; border: 0; border-radius: 0; font-weight: 500; font-style: normal; box-shadow: none; }
+.loading-joke::before, .loading-joke::after { display: none; }
+.loading-track { background: #000 !important; border: 0 !important; box-shadow: inset 0 0 0 1px #333 !important; height: 14px; }
+.loading-fill { background: #ff6b00 !important; }
+.loading-meta, .loading-meta span { color: #9a9a9a !important; font-family: var(--hz-label); font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.loading-meta .loading-elapsed { color: #666 !important; }
+.loading-powered span { color: #8a8a8a; }
+.loading-help, .loading-help b { color: #e6e6e6; }
+.loading-help .loading-why { color: #bdbdbd; }
+.loading-help .loading-detail { color: #9a9a9a; border-top-color: #333; }
+.loading-help h3, .loading-joke.is-error { color: #ff6b6b; }
+
+/* -- the results: a dark plate with the strip, the times in stencil, PB green, a void struck through -- */
+.screen-results .results-top { background: #111 !important; background-image: none !important; box-shadow: none !important; clip-path: var(--hz-cut); padding-top: 22px !important; }
+.screen-results .results-top::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 10px; background: var(--hz-chq); pointer-events: none;
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%); }
+.screen-results .results-kicker { background: #000; color: #9a9a9a; font-family: var(--hz-label); font-size: 14px; letter-spacing: .16em; }
+.screen-results .results-head { color: #ff6b00 !important; -webkit-text-fill-color: #ff6b00 !important; }
+.screen-results.is-record .results-head, .screen-results.is-clean .results-head { color: #22c55e !important; -webkit-text-fill-color: #22c55e !important; }
+.screen-results.is-matched .results-head, .screen-results.is-empty .results-head { color: #bdbdbd !important; -webkit-text-fill-color: #bdbdbd !important; }
+.screen-results .results-hero-cap { color: #9a9a9a; font-family: var(--hz-label); font-weight: 800; letter-spacing: .18em; }
+.screen-results .results-hero-time, .screen-results.is-record .results-hero-time { color: #fff; text-shadow: none !important; font-family: var(--hz-stencil); font-weight: 900; }
+.screen-results.is-record .results-hero-time { color: #22c55e; }
+.screen-results .results-hero-meta { color: #bdbdbd; }
+.screen-results .results-hero-meta.gain { color: #22c55e; }
+.screen-results .results-hero-meta.off { color: #ff6b00; }
+.screen-results .result-row { border: 0; background: #1a1a1a; margin-top: 2px; padding: 7px 12px 8px; }
+.screen-results .result-label { color: #bdbdbd; font-family: var(--hz-label); font-weight: 700; font-size: 1.05em; }
+.screen-results .result-time { color: #fff; font-family: var(--hz-label); font-weight: 900; font-size: 1.1em; font-variant-numeric: tabular-nums; }
+.screen-results .result-tag { color: #000; background: #22c55e; padding: 2px 6px; font-family: var(--hz-label); font-weight: 900; }
+.screen-results .result-row.fastest { background: #0e2416; }
+.screen-results .result-row.fastest .result-time { color: #22c55e; }
+.screen-results .result-row.void .result-time { color: #777; text-decoration: line-through; }
+.screen-results .result-why { color: #9a9a9a; }
+.screen-results .result-row.total { background: #000; }
+.screen-results .result-row.total .result-label { color: #fff; }
+.screen-results .result-row.total .result-time { color: #ff6b00; }
+.screen-results .result-bar { background: #2a2a2a; }
+.screen-results .result-bar-fill, .screen-results .result-row.fastest .result-bar-fill { background: #ff6b00; }
+.screen-results .result-row.fastest .result-bar-fill { background: #22c55e; }
+.screen-results .results-note, .screen-results .results-empty, .screen-results .results-gates-line { color: #bdbdbd; }
+.screen-results .results-ghost { color: #22c55e; }
+.results-stamp { border-color: #000; box-shadow: none; }
+.results-stamp.is-gold { background: #ff6b00; }
+.results-stamp.is-mint { background: #22c55e; }
+.results-gates-head, .screen-results .results-plan::before { background: #000; color: #fff; font-family: var(--hz-label); font-size: 13px; }
+.screen-results .results-plan { border: 0 !important; box-shadow: none !important; }
+html[lang="et"] .screen-results .results-plan::before { content: "Rada"; }   /* written in the stylesheet, so the text swap (i18n.js) cannot reach it */

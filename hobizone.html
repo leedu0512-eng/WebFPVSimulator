@@ -20,22 +20,27 @@
 @font-face { font-family: 'Big Shoulders'; font-weight: 100 900; font-display: swap; src: url(/hobizone/fonts/big-shoulders-display-latin-ext-wght-normal.woff2) format('woff2'); unicode-range: U+0100-02FF; }
 @font-face { font-family: 'Big Shoulders Stencil'; font-weight: 900; font-display: swap; src: url(/hobizone/fonts/big-shoulders-stencil-display-latin-900-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
 @font-face { font-family: 'Big Shoulders Stencil'; font-weight: 900; font-display: swap; src: url(/hobizone/fonts/big-shoulders-stencil-display-latin-ext-900-normal.woff2) format('woff2'); unicode-range: U+0100-02FF; }
-:root { --bg: #000; --panel: #111; --panel-2: #1a1a1a; --line: #2a2a2a; --text: #fff; --muted: #9a9a9a; --accent: #ff6b00; --green: #22c55e; }
+:root { --cut: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px)); --cut-s: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+  --chq: linear-gradient(45deg, #fff 25%, transparent 25%, transparent 75%, #fff 75%) 0 0 / 12px 12px, linear-gradient(45deg, #fff 25%, transparent 25%, transparent 75%, #fff 75%) 6px 6px / 12px 12px, #000; --bg: #000; --panel: #111; --panel-2: #1a1a1a; --line: #2a2a2a; --text: #fff; --muted: #9a9a9a; --accent: #ff6b00; --green: #22c55e; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Archivo', system-ui, sans-serif; }
 a { color: inherit; }
-header { display: flex; align-items: center; gap: 14px; padding: 14px 20px; border-bottom: 3px solid var(--accent); }
-.mark { font: 900 30px/1 'Big Shoulders Stencil', 'Big Shoulders', Impact, sans-serif; letter-spacing: .02em; text-decoration: none; }
-.mark b { color: var(--accent); }
+header { display: flex; align-items: center; gap: 14px; padding: 16px 28px; border-bottom: 2px solid var(--accent); }
+/* the club's logo, never the name typed out (Janno 28.11.2026), and the plates of the mockup: two corners cut, a chequered strip */
+.mark { display: flex; align-items: center; gap: 14px; text-decoration: none; }
+.mark img { height: 34px; width: auto; display: block; }
+.mark .sim { background: var(--accent); color: #000; font: 900 21px/1 'Big Shoulders Stencil', 'Big Shoulders', Impact, sans-serif; letter-spacing: .06em; padding: 4px 11px 2px; clip-path: var(--cut-s); }
+@media (max-width: 460px) { header { padding: 12px 16px; gap: 10px; } .mark { gap: 10px; } .mark img { height: 24px; } .mark .sim { font-size: 17px; padding: 3px 8px 1px; } .lang button { padding: 10px 11px; } }
 header .spacer { flex: 1; }
-.lang { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
-.lang button { border: 0; background: transparent; color: var(--muted); font: 700 14px 'Archivo', sans-serif; padding: 7px 12px; cursor: pointer; letter-spacing: .06em; }
+.lang { display: inline-flex; border: 1px solid var(--line); background: var(--panel); }
+.lang button { border: 0; background: transparent; color: var(--muted); font: 800 15px/1 'Big Shoulders', sans-serif; padding: 10px 16px; min-height: 44px; cursor: pointer; letter-spacing: .08em; }
 .lang button[aria-pressed="true"] { background: var(--accent); color: #000; }
 main { max-width: 1040px; margin: 0 auto; padding: 28px 20px 60px; display: grid; gap: 28px; }
 h1 { margin: 0; font: 900 clamp(48px, 9vw, 104px)/.88 'Big Shoulders Stencil', 'Big Shoulders', Impact, sans-serif; text-transform: uppercase; }
 .lead { margin: 10px 0 0; color: var(--muted); font-size: 18px; line-height: 1.45; max-width: 60ch; }
-.week { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 22px; display: grid; gap: 16px; }
+.week { position: relative; background: var(--panel); clip-path: var(--cut); padding: 36px 28px 28px; display: grid; gap: 18px; }
+.week::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 12px; background: var(--chq); }
 .week .tag { font: 800 15px 'Big Shoulders', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
 .week h2 { margin: 0; font: 900 clamp(32px, 5vw, 52px)/1 'Big Shoulders', sans-serif; text-transform: uppercase; }
 .facts { font: 700 18px 'Big Shoulders', sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
@@ -43,9 +48,11 @@ h1 { margin: 0; font: 900 clamp(48px, 9vw, 104px)/.88 'Big Shoulders Stencil', '
 .facts { display: flex; flex-wrap: wrap; gap: 4px 22px; }
 .week h2:empty { display: none; }
 .go { display: flex; flex-wrap: wrap; gap: 14px; }
-.go a { display: grid; gap: 4px; min-width: min(100%, 280px); flex: 1; padding: 20px 24px; border-radius: 12px; text-decoration: none; background: var(--panel-2); border: 2px solid var(--line); font: 900 34px/1 'Big Shoulders', sans-serif; text-transform: uppercase; letter-spacing: .03em; }
+.go a { display: grid; gap: 6px; min-width: min(100%, 280px); flex: 1; padding: 22px 26px; text-decoration: none; background: var(--panel-2); box-shadow: inset 0 0 0 1px #333; clip-path: var(--cut); font: 900 44px/.9 'Big Shoulders Stencil', 'Big Shoulders', sans-serif; text-transform: uppercase; letter-spacing: .02em; }
+.go a:hover { box-shadow: inset 0 0 0 2px var(--accent); }
 .go a small { font: 500 15px/1.35 'Archivo', sans-serif; text-transform: none; letter-spacing: 0; color: var(--muted); }
-.go a.pro { background: var(--accent); border-color: var(--accent); color: #000; }
+.go a.pro { background: var(--accent); box-shadow: none; color: #000; }
+.go a.pro:hover { box-shadow: inset 0 0 0 2px #fff; }
 .go a.pro small { color: #2a1400; }
 .go.off a { opacity: .35; pointer-events: none; cursor: default; }
 .more { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; color: var(--muted); font-size: 15px; }
@@ -56,38 +63,43 @@ h1 { margin: 0; font: 900 clamp(48px, 9vw, 104px)/.88 'Big Shoulders Stencil', '
 .how b { color: var(--text); }
 .earlier { display: grid; gap: 10px; }
 .earlier ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.earlier li { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 12px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+.earlier ul { gap: 2px; }
+.earlier li { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 12px 18px; background: var(--panel); }
 .earlier li .n { font: 800 20px 'Big Shoulders', sans-serif; text-transform: uppercase; flex: 1; min-width: 12ch; }
 .earlier li .d { color: var(--muted); font-size: 14px; }
-.earlier li a { color: var(--accent); font-weight: 700; text-decoration: none; }
-.full { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; padding: 18px 20px; border: 1px dashed #444; border-radius: 12px; }
+.earlier li a { color: var(--accent); font: 800 17px 'Big Shoulders', sans-serif; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; padding: 10px 4px; }
+.full { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; padding: 18px 22px; background: var(--panel); clip-path: var(--cut); }
 .full p { margin: 0; color: var(--muted); max-width: 60ch; line-height: 1.45; }
-.full a { padding: 12px 18px; border-radius: 10px; border: 1px solid var(--text); text-decoration: none; font-weight: 700; white-space: nowrap; }
+.full a { padding: 13px 20px; background: var(--panel-2); box-shadow: inset 0 0 0 1px #444; clip-path: var(--cut-s); text-decoration: none; font: 800 18px 'Big Shoulders', sans-serif; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.full a:hover { box-shadow: inset 0 0 0 2px var(--accent); }
 .empty { color: var(--muted); }
 .name { display: grid; gap: 6px; max-width: 420px; }
 .name span { font: 800 15px 'Big Shoulders', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-.name input { font: 600 20px 'Archivo', sans-serif; padding: 12px 14px; border-radius: 10px; border: 2px solid var(--line); background: #000; color: var(--text); }
-.name input:focus { outline: none; border-color: var(--accent); }
+.name input { font: 600 18px 'Archivo', sans-serif; padding: 13px 16px; min-height: 48px; border: 0; box-shadow: inset 0 0 0 1px #333; clip-path: var(--cut-s); background: #000; color: var(--text); }
+.name input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
 .name small { color: var(--muted); font-size: 14px; min-height: 1.2em; }
 .name small.bad { color: #ff6b6b; }
 .board { display: grid; gap: 12px; }
 .board-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .board h3 { margin: 0; color: var(--text); font: 800 22px 'Big Shoulders', sans-serif; text-transform: uppercase; letter-spacing: .04em; }
 .board h4 { margin: 0 0 6px; font: 800 16px 'Big Shoulders', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
-.tabs { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
-.tabs button { border: 0; background: transparent; color: var(--muted); font: 700 14px 'Archivo', sans-serif; padding: 7px 14px; cursor: pointer; }
+.tabs { display: inline-flex; border: 1px solid var(--line); background: var(--panel); }
+.tabs button { border: 0; background: transparent; color: var(--muted); font: 800 15px/1 'Big Shoulders', sans-serif; letter-spacing: .08em; text-transform: uppercase; padding: 10px 16px; min-height: 44px; cursor: pointer; }
 .tabs button[aria-pressed="true"] { background: var(--accent); color: #000; }
 .board-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
 .board ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; counter-reset: r; }
-.board li { counter-increment: r; display: flex; gap: 10px; align-items: baseline; padding: 8px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
-.board li::before { content: counter(r); font: 800 18px 'Big Shoulders', sans-serif; color: var(--muted); min-width: 1.4em; }
-.board li .who { flex: 1; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.board ol { gap: 2px; }
+.board li { counter-increment: r; display: flex; gap: 12px; align-items: baseline; padding: 9px 16px; background: var(--panel); }
+.board li::before { content: counter(r); font: 900 20px 'Big Shoulders', sans-serif; color: var(--muted); min-width: 1.4em; }
+.board li:first-child::before { color: var(--accent); }
+.board li .who { flex: 1; font: 700 20px 'Big Shoulders', sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .board li .ms { font: 800 20px 'Big Shoulders', sans-serif; font-variant-numeric: tabular-nums; }
-.board li.me { border-color: var(--accent); }
+.board li.me { box-shadow: inset 0 0 0 2px var(--accent); }
+.board li.me .who, .board li.me .ms { color: var(--accent); }
 .board li.none { color: var(--muted); }
 .board li.none::before { content: ''; min-width: 0; }
 .muted { color: var(--muted); margin: 0; }
-footer { max-width: 1040px; margin: 0 auto; padding: 0 20px 30px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+footer { max-width: 1040px; margin: 0 auto; padding: 20px 20px 30px; border-top: 1px solid #222; color: var(--muted); font-size: 13px; line-height: 1.5; }
 footer a { color: var(--muted); }
 </style>
 <!-- Anonymous visit counting in HOBIzone's own Umami on Flyday (no cookies); counts only on sim.hobizone.org. -->
@@ -95,7 +107,7 @@ footer a { color: var(--muted); }
 </head>
 <body>
 <header>
-  <a class="mark" href="/">HOBI<b>zone</b> sim</a>
+  <a class="mark" href="/" aria-label="HOBIzone sim"><img src="/hobizone/img/logo-on-dark.svg" alt="HOBIzone RC Racing Club"><span class="sim">SIM</span></a>
   <span class="spacer"></span>
   <span class="lang" role="group" aria-label="Language"><button type="button" data-lang="et">EST</button><button type="button" data-lang="en">ENG</button></span>
 </header>

@@ -209,6 +209,9 @@ const ET_ATTR = {
 };
 const tx = (s) => ET[s] ?? null;
 const PATTERNS = [
+  // two results texts that came after the review (28.11.2026): to check with the reviewer
+  [/^Best lap (.+), a track record$/, (m) => `Parim ring ${m[1]}, rajarekord`],
+  [/^Fastest$/i, () => 'Kiireim'],
   [/^Gate (\d+) of (\d+)$/, (m) => `Värav ${m[1]}/${m[2]}`],
   [/^(\d+(?:\.\d+)?) volts$/, (m) => `${m[1].replace('.', ',')} V`],
   [/^Weight (\d+)%$/, (m) => `Kaal ${m[1]}%`],

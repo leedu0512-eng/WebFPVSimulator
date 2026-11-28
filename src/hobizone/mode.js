@@ -74,6 +74,11 @@ export function hzMark() {
   a.className = 'hz-mark';
   a.href = HZ_HOME;
   a.title = 'HOBIzone tracks';
-  a.innerHTML = 'HOBI<b>zone</b>';
+  a.setAttribute('aria-label', 'HOBIzone tracks');
+  /* The club's own logo (the website's file, hobizone/img), never the name typed out (Janno 28.11.2026). */
+  const img = document.createElement('img');
+  img.src = '/hobizone/img/logo-on-dark.svg';
+  img.alt = 'HOBIzone';
+  a.appendChild(img);
   document.body.appendChild(a);
 }
