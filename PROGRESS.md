@@ -76854,3 +76854,15 @@ change).
   apart. The hall drawing (copied again from tgiFlyDay's hall3d.js) now lifts the floor and layers it with
   polygon offsets. Checked by flying the test track: the floor draws clean in the screenshot.
 - Front page: with no track, Pro and Beginner are dimmed and dead and the card says the track isn't up yet.
+
+## 2026-11-28: HOBIzone copy, "make the sim our own"
+
+Janno asked for the club's tracks only, in HOBIzone's look. Done by switching WebFPV's other parts off
+rather than deleting them (src/hobizone/mode.js; HOBIZONE.md lists the hooks): the bare page goes to
+the front page, menus keep only the rows about the run (Resume, Restart, Ghost, Tune, Flight mode,
+Rates, Weight, Settings) and the way back to the club's tracks, Report bug and the flight feel form
+are hidden (they report to WebFPV). hobizone/sim.css recolours the shell through its own tokens.
+Checked in headless Chromium: a bare /index.html lands on /, a track link flies in the hall, Escape
+shows the trimmed pause menu, its last row goes to /. scripts/serve.js now serves .css and .woff2 with
+their types (the stylesheet was refused as octet-stream locally). Not run: npm run verify (no physics,
+plant, ABI or build change) and the shell checks (they load the bare page, which now redirects).

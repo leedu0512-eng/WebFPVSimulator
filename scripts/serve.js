@@ -33,6 +33,9 @@ const MIME = new Map([
   ['.js', 'text/javascript; charset=utf-8'],
   ['.json', 'application/json; charset=utf-8'],
   ['.wasm', 'application/wasm'],
+  /* HOBIzone's copy: its own stylesheet and fonts (hobizone/). */
+  ['.css', 'text/css; charset=utf-8'],
+  ['.woff2', 'font/woff2'],
   ['.rec', 'application/octet-stream'],
   ['.diff', 'text/plain; charset=utf-8'],
   ['.webm', 'video/webm'],

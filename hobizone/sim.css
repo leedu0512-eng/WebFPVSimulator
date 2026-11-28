@@ -1,0 +1,44 @@
+/*
+ * HOBIzone's look over the simulator's own (sim.hobizone.org). Loaded after index.html's own
+ * styles: the colour tokens become HOBIzone's (black, orange, white), the type Archivo with
+ * Big Shoulders for headings and numerals, and the chips that lead to WebFPV's own services
+ * (Report bug goes to WebFPV's board) are hidden.
+ *
+ * This file is part of WebFPVSimulator (HOBIzone's copy), GNU GPL v3 or later.
+ */
+@font-face { font-family: 'Archivo'; font-weight: 100 900; font-display: swap; src: url(/hobizone/fonts/archivo-latin-standard-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: 'Archivo'; font-weight: 100 900; font-display: swap; src: url(/hobizone/fonts/archivo-latin-ext-standard-normal.woff2) format('woff2'); unicode-range: U+0100-02FF, U+1E00-1EFF; }
+@font-face { font-family: 'Big Shoulders'; font-weight: 100 900; font-display: swap; src: url(/hobizone/fonts/big-shoulders-display-latin-wght-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: 'Big Shoulders'; font-weight: 100 900; font-display: swap; src: url(/hobizone/fonts/big-shoulders-display-latin-ext-wght-normal.woff2) format('woff2'); unicode-range: U+0100-02FF; }
+@font-face { font-family: 'Big Shoulders Stencil'; font-weight: 900; font-display: swap; src: url(/hobizone/fonts/big-shoulders-stencil-display-latin-900-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+
+:root {
+  --cream: #ffffff;
+  --sakura: #ff6b00;
+  --amber: #ff6b00;
+  --mint: #22c55e;
+  --slate: #9a9a9a;
+  --deep: #000000;
+  --panel: #111111;
+  --ink: rgba(0, 0, 0, 0.86);
+  --ink-line: #000000;
+  --osd-ink: #000000;
+  --osd-slate: #d0d0d0;
+  --ui-font: 'Archivo', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+}
+
+/* Report bug and feedback go to WebFPV's own board: not from the club's copy. Pause stays. */
+.bug-chip:not(.pause-chip) { display: none !important; }
+
+/* The HOBIzone corner mark over the flight, linking home. */
+.hz-mark { position: fixed; right: 20px; top: 18px; z-index: 30; pointer-events: auto; text-decoration: none;
+  font: 900 20px/1 'Big Shoulders Stencil', 'Big Shoulders', Impact, sans-serif; color: #fff; letter-spacing: .02em;
+  text-shadow: 0 1px 0 #000, 0 0 6px rgba(0,0,0,.6); opacity: .85; }
+.hz-mark b { color: #ff6b00; }
+.hz-mark:hover { opacity: 1; }
+
+/* The primary row (Resume, Fly) in the club's orange rather than WebFPV's mint. */
+.row-primary { background: rgba(255, 107, 0, 0.10); box-shadow: inset 0 0 0 1px rgba(255, 107, 0, 0.45); color: #ff6b00; }
+.row-primary .row-label { color: #ff6b00; }
+.row-primary.on { background: #ff6b00; border-left-color: #fff; color: #000; }
+.row-primary.on .row-label { color: #000; }

@@ -42,6 +42,7 @@
  * along with WebFPVSimulator. If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { HOBIZONE, HZ_HOME, hzItems } from '../hobizone/mode.js';
 import { MAPS } from '../maps/registry.js';
 import {
   CAL_STEPS, KEY_THROTTLE_MODES, normaliseKeyThrottle,
@@ -10502,7 +10503,8 @@ export class Ui {
    * repeated section headings and Back, which do.
    */
   items() {
-    return stampIds(this.buildItems(), this.screen);
+    /* HOBIzone's copy: only the rows that keep to the club's tracks (src/hobizone/mode.js). */
+    return stampIds(hzItems(this.screen, this.buildItems()), this.screen);
   }
 
   buildItems() {
@@ -23585,6 +23587,11 @@ export class Ui {
   }
 
   act(action) {
+    /* HOBIzone's copy: the title screen is the club's front page (src/hobizone/mode.js). */
+    if (HOBIZONE && action === 'title') {
+      window.location.href = HZ_HOME;
+      return;
+    }
     /* A dogfight's pause rows. */
     if (typeof action === 'string' && action.startsWith('fight-')) {
       this.fightAction(action);

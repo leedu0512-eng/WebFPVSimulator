@@ -22,6 +22,16 @@ What is different from upstream, all of it kept small so upstream merges stay ea
 - `vendor/three@0.160.0/`: three.js served from this site instead of jsdelivr (the paths in
   `src/fresh.js` and the HTML import maps point at `/vendor/three@0.160.0/`).
 - `hobizone/`: the front page's fonts (OFL) and icons, and `SOURCE.html` (where the source is).
+- `src/hobizone/mode.js` (Janno 28.11.2026: "make the sim our own"): the simulator opens only on a club
+  track link (anything else goes to `/`, the front page); menus drop every row that leads out of the
+  club's tracks (other maps and tracks, the board, rooms, mini games, the builder, sharing, WebFPV's
+  feedback and support links), and "Quit to title" is "Back to the HOBIzone tracks" (goes to `/`).
+  Hooks: `items()` and `act()` in `src/ui/ui.js`, the boot in `src/main.js`. A HOBIzone mark in the
+  corner links home. WebFPV's code for all of it is still there, switched off.
+- `hobizone/sim.css`: HOBIzone's look over the simulator (black, orange, white; Archivo and Big
+  Shoulders), Report bug hidden (it reports to WebFPV). index.html's hard-coded pink is now
+  `var(--sakura)` (which sim.css makes orange); its title, description, icons and share card say
+  HOBIzone sim.
 
 `/tracks.json` is not in the repository: Flyday writes it from what tgiFlyDay sends.
 Shape: `{ updated, tracks: [{ code, name, savedAt, pieces, lap, pro, beginner, trk? }] }`,

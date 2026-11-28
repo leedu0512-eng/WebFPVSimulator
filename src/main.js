@@ -44,6 +44,7 @@
  * along with WebFPVSimulator. If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { hzBootRedirect, hzMark } from './hobizone/mode.js';
 import * as THREE from 'three';
 import { buildShell } from './render/shell.js';
 import { applyLook } from './render/look.js';
@@ -149,6 +150,12 @@ import { YardRace, inAskZone } from './game/yardrace.js';
 import { setLifeScale } from './ui/scorehud.js';
 import { planStages, moduleCounter, yieldToPaint } from './ui/loading.js';
 import { loadSim, simErrorName, SIM_OK, SIM_ERR_BAD_ARG } from '../tests/lib/simmod.js';
+
+/* HOBIzone's copy: the simulator opens only on a club track link; anything else goes to the front page. */
+if (hzBootRedirect()) {
+  await new Promise(() => {});
+}
+hzMark();
 
 /*
  * The module's bytes, resolved against this file rather than the site root.

@@ -44,7 +44,7 @@
          root now carries touch-action: manipulation, which stops the
          double-tap and keeps the pinch. -->
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>WebFPV, a browser FPV racing simulator</title>
+    <title>HOBIzone sim</title>
     <!--
       THE SCRIPTS OF THE DEPLOY THIS PAGE CAME FROM, ALWAYS. See src/fresh.js.
 
@@ -81,7 +81,7 @@
         document.write(`<script src="src/fresh.js${stamp ? `?d=${stamp}` : ''}" data-entry="src/boot.js" data-preload="boot"><\/script>`);
       })();
     </script>
-    <meta name="description" content="Fly a five inch quad in a browser, on a real Betaflight control loop compiled to WebAssembly. Build a track, set a lap, put it on the public board." />
+    <meta name="description" content="Fly this week's HOBIzone track in the browser, in the club's own hall. HOBIzone's copy of the WebFPV simulator." />
     <!--
       A link to this page posted anywhere renders a 1200 by 630 card, and
       og.jpg is drawn in the simulator's own manga lettering, from the same
@@ -94,11 +94,11 @@
       all flatten a link preview to one still frame; Discord is the only place
       that would animate it, which is not worth a second asset.
     -->
-    <link rel="canonical" href="https://webfpv.org/sim/" />
+    <link rel="canonical" href="https://sim.hobizone.org/" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="WebFPV" />
-    <meta property="og:url" content="https://webfpv.org/sim/" />
-    <meta property="og:title" content="WebFPV, fly a quad in your browser" />
+    <meta property="og:site_name" content="HOBIzone sim" />
+    <meta property="og:url" content="https://sim.hobizone.org/" />
+    <meta property="og:title" content="HOBIzone sim: fly the club track" />
     <meta property="og:description" content="A real Betaflight control loop compiled to WebAssembly, a race track, and a lap timer. Plug in a gamepad and go." />
     <meta property="og:image" content="https://webfpv.org/sim/og.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
@@ -106,7 +106,7 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="WebFPV in the simulator's manga lettering over three panels: the race track, the town map and the whoop room." />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="WebFPV, fly a quad in your browser" />
+    <meta name="twitter:title" content="HOBIzone sim: fly the club track" />
     <meta name="twitter:description" content="A real Betaflight control loop compiled to WebAssembly, a race track, and a lap timer. Plug in a gamepad and go." />
     <meta name="twitter:image" content="https://webfpv.org/sim/og.jpg" />
     <meta name="twitter:image:alt" content="WebFPV in the simulator's manga lettering over three panels: the race track, the town map and the whoop room." />
@@ -118,9 +118,9 @@
       tell three tabs apart without reading them. This one is sakura, which is
       the colour of the FPV in the wordmark. scripts/icons.js draws them all.
     -->
-    <link rel="icon" href="icon.svg" type="image/svg+xml" />
-    <link rel="icon" href="favicon.ico" sizes="32x32" />
-    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="icon" href="/hobizone/icons/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/hobizone/icons/favicon-32.png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/hobizone/icons/apple-touch-icon.png" />
     <meta name="theme-color" content="#141c16" />
     <style>
       :root {
@@ -1943,7 +1943,7 @@
       }
       .touch-plate.is-held {
         background: rgba(12, 18, 14, 0.46);
-        box-shadow: inset 0 0 0 1px rgba(232, 168, 184, 0.55);
+        box-shadow: inset 0 0 0 1px rgba(255, 107, 0, 0.55);
       }
       .touch-nub { width: 24px; height: 24px; }
       /* The top right corner itself, where the right thumb flicks up to.
@@ -2581,7 +2581,7 @@
         margin-top: 16px; padding: 7px 14px; border-radius: 3px;
         font-size: 14px; color: var(--cream); letter-spacing: 0.05em;
         background: rgba(16, 22, 17, 0.62);
-        box-shadow: inset 0 0 0 1px rgba(232, 168, 184, 0.45);
+        box-shadow: inset 0 0 0 1px rgba(255, 107, 0, 0.45);
       }
       .brand-best-time { color: var(--mint); font-weight: 650; }
       /* The beta notice. Amber, because it is an instrument reading on
@@ -3409,7 +3409,7 @@
         overflow-y: auto;
         overscroll-behavior: contain;
         scrollbar-width: thin;
-        scrollbar-color: rgba(232, 168, 184, 0.45) rgba(16, 22, 17, 0.55);
+        scrollbar-color: rgba(255, 107, 0, 0.45) rgba(16, 22, 17, 0.55);
       }
       /*
        * THE MENU PANEL IS A PANEL (polish item 19), in the results page's
@@ -3435,7 +3435,7 @@
           0 0 0 2px var(--ink-line),
           0 0 0 3px rgba(247, 240, 220, 0.32),
           7px 8px 0 1px rgba(11, 17, 22, 0.5);
-        border-top: 2px solid rgba(232, 168, 184, 0.55);
+        border-top: 2px solid rgba(255, 107, 0, 0.55);
       }
       /* MANGA AND SCORING OFF (DEFAULTS.mangaAndScoring in src/ui/ui.js,
          which puts .no-manga on the root): the panel as it was before it was
@@ -3474,7 +3474,7 @@
         /* A row the cursor scrolls to stops clear of the fade below. */
         scroll-padding-bottom: 28px;
         scrollbar-width: thin;
-        scrollbar-color: rgba(232, 168, 184, 0.45) rgba(16, 22, 17, 0.55);
+        scrollbar-color: rgba(255, 107, 0, 0.45) rgba(16, 22, 17, 0.55);
       }
       .menu-help {
         grid-column: 3;
@@ -4036,7 +4036,7 @@
          whatever the camera is looking at. */
       .row.on {
         color: var(--cream); border-left-color: var(--sakura);
-        background: linear-gradient(90deg, rgba(232, 168, 184, 0.12), rgba(232, 168, 184, 0) 48%);
+        background: linear-gradient(90deg, rgba(255, 107, 0, 0.12), rgba(255, 107, 0, 0) 48%);
       }
       /*
        * THE STANDINGS TABLE. Drawn above the actions, not as menu rows: a
@@ -4050,7 +4050,7 @@
         max-height: min(38vh, 20em); overflow-y: auto;
         pointer-events: auto;
         scrollbar-width: thin;
-        scrollbar-color: rgba(232, 168, 184, 0.45) rgba(16, 22, 17, 0.55);
+        scrollbar-color: rgba(255, 107, 0, 0.45) rgba(16, 22, 17, 0.55);
       }
       .standings-row {
         display: grid; grid-template-columns: 2.4em 1fr auto;
@@ -4069,7 +4069,7 @@
       .standings-row.is-record .standings-lap { color: var(--mint); }
       /* The one row a person looks for in a leaderboard is their own. */
       .standings-row.is-me {
-        background: linear-gradient(90deg, rgba(232, 168, 184, 0.14), rgba(232, 168, 184, 0) 70%);
+        background: linear-gradient(90deg, rgba(255, 107, 0, 0.14), rgba(255, 107, 0, 0) 70%);
         box-shadow: inset 3px 0 0 var(--sakura);
       }
       .standings-row.is-me .standings-pilot { color: var(--cream); }
@@ -4189,7 +4189,7 @@
         letter-spacing: 0.16em;
         text-transform: uppercase;
         color: var(--sakura);
-        border-bottom: 1px solid rgba(232, 168, 184, 0.22);
+        border-bottom: 1px solid rgba(255, 107, 0, 0.22);
         pointer-events: none;
       }
       .menu-scroll > .menu-section:first-child { margin-top: 4px; }
@@ -4392,7 +4392,7 @@
         overflow-y: auto;
         overscroll-behavior: contain;
         scrollbar-width: thin;
-        scrollbar-color: rgba(232, 168, 184, 0.45) rgba(16, 22, 17, 0.55);
+        scrollbar-color: rgba(255, 107, 0, 0.45) rgba(16, 22, 17, 0.55);
       }
       /* Empty, it is an invisible box the height of the stage over what
          reads as blank space. Nothing sits under it today, and a hit test
@@ -4469,10 +4469,10 @@
       }
       .step {
         width: 1.35em; height: 1.05em; padding: 0; border: 0; border-radius: 3px;
-        background: rgba(232, 168, 184, 0.16); color: var(--sakura); cursor: pointer;
+        background: rgba(255, 107, 0, 0.16); color: var(--sakura); cursor: pointer;
         font-size: 9px; line-height: 1; display: grid; place-items: center;
       }
-      .step:hover { background: rgba(232, 168, 184, 0.32); }
+      .step:hover { background: rgba(255, 107, 0, 0.32); }
       /*
        * A SWITCH, not a popup listing On and Off. Two segments, the live one
        * lit, both clickable, both labelled, so a mouse can go straight to
@@ -4485,7 +4485,7 @@
            by its own label on a phone and clipped its last segment. The
            label wraps instead; the control keeps its width. */
         flex-shrink: 0;
-        box-shadow: inset 0 0 0 1px rgba(232, 168, 184, 0.3);
+        box-shadow: inset 0 0 0 1px rgba(255, 107, 0, 0.3);
       }
       .sw-seg {
         appearance: none; border: 0; margin: 0; cursor: pointer;
@@ -4497,9 +4497,9 @@
            thirty five pixels of list, and the shell check measures it. */
         padding: 2px 11px; line-height: 1.25;
       }
-      .sw-seg:hover { color: var(--cream); background: rgba(232, 168, 184, 0.12); }
+      .sw-seg:hover { color: var(--cream); background: rgba(255, 107, 0, 0.12); }
       .sw-seg.on {
-        background: rgba(232, 168, 184, 0.9); color: #14180f;
+        background: rgba(255, 107, 0, 0.9); color: #14180f;
       }
       /* On the bench the switch wears Betaflight's yellow, like every other
          control there, or it reads as the game's chrome floating on top of
@@ -4508,7 +4508,7 @@
       .screen-fc .sw-seg { color: #b6b6b6; }
       .screen-fc .sw-seg:hover { color: #fff; background: rgba(255, 255, 255, 0.09); }
       .screen-fc .sw-seg.on { background: var(--bf-accent); color: var(--bf-ink); }
-      .row-grey .sw-seg.on { background: rgba(232, 168, 184, 0.45); }
+      .row-grey .sw-seg.on { background: rgba(255, 107, 0, 0.45); }
       /*
        * The typed value on the Rates screen.
        *
@@ -4521,13 +4521,13 @@
        */
       .row-num {
         width: 5ch; padding: 3px 6px; border: 0; border-radius: 3px;
-        background: rgba(232, 168, 184, 0.10);
-        box-shadow: inset 0 0 0 1px rgba(232, 168, 184, 0.28);
+        background: rgba(255, 107, 0, 0.10);
+        box-shadow: inset 0 0 0 1px rgba(255, 107, 0, 0.28);
         color: var(--sakura); font: inherit; font-size: 0.86em; font-weight: 600;
         text-align: right; letter-spacing: 0.03em;
       }
       .row-num:focus {
-        outline: none; background: rgba(232, 168, 184, 0.18);
+        outline: none; background: rgba(255, 107, 0, 0.18);
         box-shadow: inset 0 0 0 1px var(--sakura);
         color: var(--cream);
       }
@@ -4613,9 +4613,9 @@
         max-height: min(280px, calc(46vh - var(--bars))); overflow-y: auto;
         padding: 6px 0; border-radius: 4px;
         background: rgba(16, 22, 17, 0.97);
-        box-shadow: inset 0 0 0 1px rgba(232, 168, 184, 0.28), 0 14px 32px rgba(0, 0, 0, 0.55);
+        box-shadow: inset 0 0 0 1px rgba(255, 107, 0, 0.28), 0 14px 32px rgba(0, 0, 0, 0.55);
         scrollbar-width: thin;
-        scrollbar-color: rgba(232, 168, 184, 0.45) rgba(16, 22, 17, 0.55);
+        scrollbar-color: rgba(255, 107, 0, 0.45) rgba(16, 22, 17, 0.55);
       }
       .drop-opt {
         display: block; width: 100%; box-sizing: border-box;
@@ -4623,7 +4623,7 @@
         font: inherit; font-size: 15px; text-align: left;
         padding: 7px 16px; cursor: pointer;
       }
-      .drop-opt:hover, .drop-opt.on { color: var(--cream); background: rgba(232, 168, 184, 0.12); }
+      .drop-opt:hover, .drop-opt.on { color: var(--cream); background: rgba(255, 107, 0, 0.12); }
       /* A narrow window stacks the curve over the rows rather than
          squeezing both. Same breakpoint the rest of the page uses. */
       /* One column: the curve stacks over the rows rather than squeezing
@@ -4886,7 +4886,7 @@
       }
       .cal-axis-span {
         position: absolute; top: 0; height: 100%; border-radius: 2px;
-        background: rgba(232, 168, 184, 0.30);
+        background: rgba(255, 107, 0, 0.30);
       }
       .cal-axis-dot {
         position: absolute; top: 50%; width: 6px; height: 6px;
@@ -4948,7 +4948,7 @@
       .stickhelp-steps {
         max-width: 40em; margin: 0 0 16px; padding: 12px 16px;
         border-radius: 6px; background: rgba(12, 18, 14, 0.62);
-        box-shadow: inset 0 0 0 1px rgba(232, 168, 184, 0.28);
+        box-shadow: inset 0 0 0 1px rgba(255, 107, 0, 0.28);
         text-align: left;
       }
       .stickhelp-steps-title {
@@ -5320,7 +5320,7 @@
         width: min(340px, 82vw); cursor: pointer; border-radius: 4px;
         overflow: hidden; position: relative;
         background: rgba(16, 22, 17, 0.72);
-        border-top: 2px solid rgba(232, 168, 184, 0.28);
+        border-top: 2px solid rgba(255, 107, 0, 0.28);
         box-shadow: inset 0 0 0 1px rgba(244, 236, 214, 0.10);
         transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
       }
@@ -5483,7 +5483,7 @@
         overscroll-behavior: contain;
         pointer-events: auto;
         scrollbar-width: thin;
-        scrollbar-color: rgba(232, 168, 184, 0.45) rgba(16, 22, 17, 0.55);
+        scrollbar-color: rgba(255, 107, 0, 0.45) rgba(16, 22, 17, 0.55);
         /* The frame is drawn OVER this page, not beside it, so the edge a
            scroll into view stops at is the bar and not the window. Without
            this the cursor's scroll put a chosen card's Fly it at 856 to 900
@@ -5631,7 +5631,7 @@
         color: var(--slate); background: rgba(16, 22, 17, 0.72);
         border: 1px solid rgba(244, 236, 214, 0.18);
       }
-      .order-chip:hover { color: var(--cream); border-color: rgba(232, 168, 184, 0.6); }
+      .order-chip:hover { color: var(--cream); border-color: rgba(255, 107, 0, 0.6); }
       .order-chip.on {
         color: var(--deep); background: var(--sakura); border-color: var(--sakura);
         font-weight: 700;
@@ -5708,7 +5708,7 @@
       }
       .sheet-podium-head {
         margin-bottom: 6px; padding-bottom: 6px;
-        border-bottom: 1px solid rgba(232, 168, 184, 0.22);
+        border-bottom: 1px solid rgba(255, 107, 0, 0.22);
         font-size: 11px; font-weight: 700; letter-spacing: 0.16em;
         text-transform: uppercase; color: var(--sakura);
       }
@@ -5757,7 +5757,7 @@
       }
       .howto-tab:hover { color: var(--cream); }
       .howto-tab.on {
-        background: rgba(232, 168, 184, 0.16);
+        background: rgba(255, 107, 0, 0.16);
         box-shadow: inset 0 0 0 1px var(--sakura);
         color: var(--cream);
       }
@@ -5802,11 +5802,11 @@
       .howto-wiki {
         display: block; margin: 14px auto 0; padding: 8px 14px;
         border: 0; border-radius: 4px; cursor: pointer; pointer-events: auto;
-        background: rgba(232, 168, 184, 0.16); color: var(--cream);
+        background: rgba(255, 107, 0, 0.16); color: var(--cream);
         font: inherit; font-size: 14px;
       }
       .howto-wiki:hover, .howto-wiki:focus-visible {
-        background: rgba(232, 168, 184, 0.28);
+        background: rgba(255, 107, 0, 0.28);
       }
 
       .cols { display: flex; gap: 6vw; flex-wrap: wrap; justify-content: center; }
@@ -5881,7 +5881,7 @@
         content: "";
         flex: 1 1 auto;
         height: 1px;
-        background: linear-gradient(90deg, rgba(232, 168, 184, 0.42), rgba(232, 168, 184, 0));
+        background: linear-gradient(90deg, rgba(255, 107, 0, 0.42), rgba(255, 107, 0, 0));
       }
       .credit-block h3 {
         margin: 0 0 14px;
@@ -5898,7 +5898,7 @@
       .credit-rooms {
         background: rgba(16, 22, 17, 0.72);
         border-radius: 4px;
-        border-top: 2px solid rgba(232, 168, 184, 0.28);
+        border-top: 2px solid rgba(255, 107, 0, 0.28);
         box-shadow: inset 0 0 0 1px rgba(244, 236, 214, 0.10);
         padding: 14px 16px 16px;
       }
@@ -5914,7 +5914,7 @@
         margin-bottom: 10px;
         background: rgba(16, 22, 17, 0.72);
         border-radius: 4px;
-        border-top: 2px solid rgba(232, 168, 184, 0.28);
+        border-top: 2px solid rgba(255, 107, 0, 0.28);
         box-shadow: inset 0 0 0 1px rgba(244, 236, 214, 0.10);
       }
       /* A person card puts the face and the slot number in a left rail
@@ -5932,7 +5932,7 @@
       .credit.maker {
         grid-template-columns: 84px 1fr;
         padding: 20px;
-        border-top-color: rgba(232, 168, 184, 0.55);
+        border-top-color: rgba(255, 107, 0, 0.55);
       }
       .credit.is-link {
         transition:
@@ -5983,7 +5983,7 @@
       .credit-face.is-blank {
         display: grid;
         place-items: center;
-        box-shadow: inset 0 0 0 1px rgba(232, 168, 184, 0.45);
+        box-shadow: inset 0 0 0 1px rgba(255, 107, 0, 0.45);
       }
       .credit-face-mark {
         color: var(--sakura);
@@ -6033,7 +6033,7 @@
         gap: 0;
         background: rgba(16, 22, 17, 0.72);
         border-radius: 4px;
-        border-top: 2px solid rgba(232, 168, 184, 0.28);
+        border-top: 2px solid rgba(255, 107, 0, 0.28);
         box-shadow: inset 0 0 0 1px rgba(244, 236, 214, 0.10);
         overflow: hidden;
       }
@@ -6070,7 +6070,7 @@
       .credit.pilot.is-link:hover,
       .credit.pilot.is-link:focus-within {
         transform: none;
-        background: rgba(232, 168, 184, 0.055);
+        background: rgba(255, 107, 0, 0.055);
         border-top-color: rgba(244, 236, 214, 0.09);
         box-shadow: none;
       }
@@ -6311,7 +6311,7 @@
         overflow-y: auto;
         overscroll-behavior: contain;
         scrollbar-width: thin;
-        scrollbar-color: rgba(232, 168, 184, 0.45) rgba(16, 22, 17, 0.55);
+        scrollbar-color: rgba(255, 107, 0, 0.45) rgba(16, 22, 17, 0.55);
       }
       .screen-results .results { max-height: none; overflow: visible; }
       .result-row.result-more { border-bottom: none; }
@@ -6365,7 +6365,7 @@
         overflow-y: auto;
         overscroll-behavior: contain;
         scrollbar-width: thin;
-        scrollbar-color: rgba(232, 168, 184, 0.45) rgba(16, 22, 17, 0.55);
+        scrollbar-color: rgba(255, 107, 0, 0.45) rgba(16, 22, 17, 0.55);
       }
       .results-empty {
         margin: 0; color: var(--slate); font-size: 15px; line-height: 1.55;
@@ -6477,7 +6477,7 @@
         .screen-results .menu {
           max-height: 160px; overflow-y: auto; overscroll-behavior: contain;
           scrollbar-width: thin;
-          scrollbar-color: rgba(232, 168, 184, 0.45) rgba(16, 22, 17, 0.55);
+          scrollbar-color: rgba(255, 107, 0, 0.45) rgba(16, 22, 17, 0.55);
         }
         .screen-results .results-hero-time { font-size: clamp(44px, min(9vw, 11vh), 112px); }
       }
@@ -6636,7 +6636,7 @@
       .screen-results .results-hero-time,
       .screen-results.is-record .results-hero-time {
         color: var(--ink-line);
-        text-shadow: 4px 4px 0 rgba(232, 168, 184, 0.75);
+        text-shadow: 4px 4px 0 rgba(255, 107, 0, 0.75);
       }
       .screen-results.is-record .results-hero-time { text-shadow: 4px 4px 0 rgba(255, 212, 92, 0.95); }
       .screen-results .results-hero-meta { color: #3d4852; font-weight: 600; }
@@ -7072,7 +7072,7 @@
       .name-dialog-box {
         width: min(420px, 86vw); padding: 22px 24px 20px;
         background: var(--panel); border-radius: 4px;
-        box-shadow: inset 0 0 0 1px rgba(232, 168, 184, 0.35), 0 18px 40px rgba(0, 0, 0, 0.55);
+        box-shadow: inset 0 0 0 1px rgba(255, 107, 0, 0.35), 0 18px 40px rgba(0, 0, 0, 0.55);
       }
       .name-dialog-box.bug {
         width: min(520px, 92vw);
@@ -7622,7 +7622,9 @@
         text-shadow: var(--osd-edge);
       }
     </style>
-  </head>
+      <!-- HOBIzone's look over the simulator's own (HOBIzone's copy). -->
+    <link rel="stylesheet" href="/hobizone/sim.css" />
+</head>
   <body>
     <canvas id="view"></canvas>
     <div id="ui"></div>
