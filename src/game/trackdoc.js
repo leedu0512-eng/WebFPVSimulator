@@ -56,6 +56,7 @@
  * along with WebFPVSimulator. If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { HOBIZONE_ROOM } from '../render/hobizone/size.js';
 import { ELEMENTS, KIND, GATE_FLAG_POLE_R, apertureShapeOf, docModeOf, flagLeanSign, flagSideOf, flagSideSigns, frameSidesOf, unbuiltPolesOf, gateFlagHeight, hasMissingSides, isLetterPiece, isPvcPipe, isFloating, isDecor, isJoined, openingSizesOf, isPlain, isUnbuilt, letterOfPiece, trackClassOf, virtualApertureDims } from '../trackbuilder/elements.js';
 import {
   normalize, elementById, aperturesOf, startPadsOf, logosOf, logoForDecal, dressOrder,
@@ -1029,6 +1030,10 @@ export const ROOM_RUNOFF = 2.0;
 
 export function roomOf(course) {
   const K = MICRO_SCALE;
+  /* HOBIzone's copy: a tgiFlyDay course is the club's hall, exactly (src/render/hobizone/room.js). */
+  if (course && course.series === 'HOBIzone') {
+    return { width: HOBIZONE_ROOM.width * K, depth: HOBIZONE_ROOM.depth * K, height: HOBIZONE_ROOM.height * K };
+  }
   const base = { width: ROOM_WIDTH * K, depth: ROOM_DEPTH * K, height: ROOM_HEIGHT * K };
   let halfW = base.width / 2;
   let halfD = base.depth / 2;

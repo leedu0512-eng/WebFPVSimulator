@@ -39,6 +39,7 @@
  * along with WebFPVSimulator. If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { isHobizone, dressHobizoneRoom } from './hobizone/room.js';
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import {
@@ -5804,6 +5805,9 @@ export async function buildFieldScene(shell, onProgress, course = null, quality 
   /* The wall art, which is hung inside the room block and waited for at the
    * very end, so its picture decodes while the course is being built. */
   let wallArt = null;
+  /* HOBIzone's copy: a course made in tgiFlyDay flies in the club's own hall (./hobizone/room.js). */
+  const hobizoneHall = isHobizone(course);
+  const roomFrom = scene.children.length;
   if (indoor) {
     /*
      * EVERY BARE METRE IN THIS BLOCK IS A ROOM'S METRE. The room is built
@@ -6013,7 +6017,7 @@ export async function buildFieldScene(shell, onProgress, course = null, quality 
      */
     /* A stalled fetch must not stall the room: after a few seconds it goes
      * up bare, and the modules that arrive late are simply not used. */
-    const art = await Promise.race([
+    const art = hobizoneHall ? null : await Promise.race([
       wallArtModules,
       new Promise((done) => { setTimeout(() => done(null), 6000); }),
     ]);
@@ -6026,6 +6030,9 @@ export async function buildFieldScene(shell, onProgress, course = null, quality 
         console.warn(`scene: the whoop room's wall art was not hung: ${e && e.message}`);
         wallArt = null;
       }
+    }
+    if (hobizoneHall) {
+      dressHobizoneRoom(scene, roomFrom, { y0, K, colliders });
     }
   }
   /* Hoisted above the obstacles so their static parts can bake into the same

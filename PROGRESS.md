@@ -76834,3 +76834,13 @@ Asked by the owner in the thread "Combine gates into L or T shapes": "in the who
 - Not done: a combined gate is not drawn joined on the plan, the member is only listed by its card; the in-frame lock box aims at the head's centre; Dan's missed-gate call uses the head's box.
 
 - The owner, 2026-11-21 16:33Z, in this thread, on the combine two gates change (PR 286): "push to main". Main had not moved past the branch's base (682a39f), so main fast forwards. The latency line stood in the PR (no cost without members, a box and polygon test per member on the target gate) and he pushed after it. Checks as recorded above; nothing re-run, `npm run verify` not run, not flown by a person yet.
+
+## 2026-11-28: HOBIzone's copy (branch hobizone)
+
+Janno Siimar (HOBIzone) made this copy for sim.hobizone.org: the club's tracks only, in the
+club's hall, with a link out to the full WebFPV. See HOBIZONE.md for every change. Checked by
+flying a tgiFlyDay track through `#hz=` in headless Chromium (swiftshader): the course seats as
+a stock track, the flight starts on the grid with 14 gates, and the hall stands in place of the
+room. Nothing went wrong on the way except one missing constant (the cable positions) in the
+first copy of the hall drawing. Not run: `npm run verify` (no physics, plant, ABI or build
+change).

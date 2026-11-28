@@ -1,0 +1,187 @@
+<!doctype html>
+<!-- sim.hobizone.org front page. Part of WebFPVSimulator (HOBIzone's copy), GNU GPL v3 or later: see LICENSE and /hobizone/SOURCE.html. -->
+<html lang="et" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HOBIzone sim</title>
+<meta name="description" content="Fly this week's HOBIzone track in the browser: the club's hall, the club's gates.">
+<link rel="icon" href="/hobizone/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/hobizone/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/hobizone/icons/apple-touch-icon.png">
+<style>
+/* sim.hobizone.org's front page (Janno 28.11.2026): HOBIzone's own tracks only, flown in this
+   copy of WebFPV, with a way out to the full WebFPV. Reads /tracks.json, which Flyday keeps
+   up to date from tgiFlyDay (this week's track first). */
+@font-face { font-family: 'Archivo'; font-weight: 100 900; font-display: swap; src: url(/hobizone/fonts/archivo-latin-standard-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: 'Archivo'; font-weight: 100 900; font-display: swap; src: url(/hobizone/fonts/archivo-latin-ext-standard-normal.woff2) format('woff2'); unicode-range: U+0100-02FF, U+1E00-1EFF; }
+@font-face { font-family: 'Big Shoulders'; font-weight: 100 900; font-display: swap; src: url(/hobizone/fonts/big-shoulders-display-latin-wght-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: 'Big Shoulders'; font-weight: 100 900; font-display: swap; src: url(/hobizone/fonts/big-shoulders-display-latin-ext-wght-normal.woff2) format('woff2'); unicode-range: U+0100-02FF; }
+@font-face { font-family: 'Big Shoulders Stencil'; font-weight: 900; font-display: swap; src: url(/hobizone/fonts/big-shoulders-stencil-display-latin-900-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: 'Big Shoulders Stencil'; font-weight: 900; font-display: swap; src: url(/hobizone/fonts/big-shoulders-stencil-display-latin-ext-900-normal.woff2) format('woff2'); unicode-range: U+0100-02FF; }
+:root { --bg: #000; --panel: #111; --panel-2: #1a1a1a; --line: #2a2a2a; --text: #fff; --muted: #9a9a9a; --accent: #ff6b00; --green: #22c55e; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Archivo', system-ui, sans-serif; }
+a { color: inherit; }
+header { display: flex; align-items: center; gap: 14px; padding: 14px 20px; border-bottom: 3px solid var(--accent); }
+.mark { font: 900 30px/1 'Big Shoulders Stencil', 'Big Shoulders', Impact, sans-serif; letter-spacing: .02em; text-decoration: none; }
+.mark b { color: var(--accent); }
+header .spacer { flex: 1; }
+.lang { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.lang button { border: 0; background: transparent; color: var(--muted); font: 700 14px 'Archivo', sans-serif; padding: 7px 12px; cursor: pointer; letter-spacing: .06em; }
+.lang button[aria-pressed="true"] { background: var(--accent); color: #000; }
+main { max-width: 1040px; margin: 0 auto; padding: 28px 20px 60px; display: grid; gap: 28px; }
+h1 { margin: 0; font: 900 clamp(48px, 9vw, 104px)/.88 'Big Shoulders Stencil', 'Big Shoulders', Impact, sans-serif; text-transform: uppercase; }
+.lead { margin: 10px 0 0; color: var(--muted); font-size: 18px; line-height: 1.45; max-width: 60ch; }
+.week { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 22px; display: grid; gap: 16px; }
+.week .tag { font: 800 15px 'Big Shoulders', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.week h2 { margin: 0; font: 900 clamp(32px, 5vw, 52px)/1 'Big Shoulders', sans-serif; text-transform: uppercase; }
+.facts { font: 700 18px 'Big Shoulders', sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.facts b { color: var(--text); }
+.go { display: flex; flex-wrap: wrap; gap: 14px; }
+.go a { display: grid; gap: 4px; min-width: min(100%, 280px); flex: 1; padding: 20px 24px; border-radius: 12px; text-decoration: none; background: var(--panel-2); border: 2px solid var(--line); font: 900 34px/1 'Big Shoulders', sans-serif; text-transform: uppercase; letter-spacing: .03em; }
+.go a small { font: 500 15px/1.35 'Archivo', sans-serif; text-transform: none; letter-spacing: 0; color: var(--muted); }
+.go a.pro { background: var(--accent); border-color: var(--accent); color: #000; }
+.go a.pro small { color: #2a1400; }
+.more { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; color: var(--muted); font-size: 15px; }
+.more a { color: var(--accent); }
+.how { display: grid; gap: 8px; color: var(--muted); line-height: 1.5; font-size: 16px; }
+.how h3, .earlier h3 { margin: 0; color: var(--text); font: 800 22px 'Big Shoulders', sans-serif; text-transform: uppercase; letter-spacing: .04em; }
+.how p { margin: 0; }
+.how b { color: var(--text); }
+.earlier { display: grid; gap: 10px; }
+.earlier ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.earlier li { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 12px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+.earlier li .n { font: 800 20px 'Big Shoulders', sans-serif; text-transform: uppercase; flex: 1; min-width: 12ch; }
+.earlier li .d { color: var(--muted); font-size: 14px; }
+.earlier li a { color: var(--accent); font-weight: 700; text-decoration: none; }
+.full { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; padding: 18px 20px; border: 1px dashed #444; border-radius: 12px; }
+.full p { margin: 0; color: var(--muted); max-width: 60ch; line-height: 1.45; }
+.full a { padding: 12px 18px; border-radius: 10px; border: 1px solid var(--text); text-decoration: none; font-weight: 700; white-space: nowrap; }
+.empty { color: var(--muted); }
+footer { max-width: 1040px; margin: 0 auto; padding: 0 20px 30px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+footer a { color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <a class="mark" href="/">HOBI<b>zone</b> sim</a>
+  <span class="spacer"></span>
+  <span class="lang" role="group" aria-label="Language"><button type="button" data-lang="et">EST</button><button type="button" data-lang="en">ENG</button></span>
+</header>
+<main>
+  <section>
+    <h1 data-t="title"></h1>
+    <p class="lead" data-t="lead"></p>
+  </section>
+  <section class="week" id="week" hidden>
+    <div class="tag" data-t="thisWeek"></div>
+    <h2 id="wName"></h2>
+    <div class="facts" id="wFacts"></div>
+    <div class="go">
+      <a class="pro" id="wPro"><span data-t="pro"></span><small data-t="proSub"></small></a>
+      <a id="wEasy"><span data-t="beginner"></span><small data-t="beginnerSub"></small></a>
+    </div>
+    <div class="more" id="wMore"></div>
+  </section>
+  <p class="empty" id="none" hidden data-t="none"></p>
+  <section class="how">
+    <h3 data-t="howTitle"></h3>
+    <p data-t="how1"></p>
+    <p data-t="how2"></p>
+  </section>
+  <section class="earlier" id="earlier" hidden>
+    <h3 data-t="earlierTitle"></h3>
+    <ul id="list"></ul>
+  </section>
+  <section class="full">
+    <p data-t="fullText"></p>
+    <a href="https://webfpv.org/sim/" rel="noopener" data-t="fullLink"></a>
+  </section>
+</main>
+<footer>
+  <span data-t="credit"></span> <a href="https://github.com/Mathew-Harvey/WebFPVSimulator" rel="noopener">WebFPV</a> · <a href="/hobizone/SOURCE.html" data-t="source"></a>
+</footer>
+<script>
+(() => {
+  const T = {
+    et: {
+      title: 'Lenda klubi rada',
+      lead: 'Selle nädala HOBIzone\'i rada brauseris: meie saal, meie väravad. Harjuta kodus ja tule trenni valmis.',
+      thisWeek: 'Selle nädala rada',
+      pro: 'Pro', proSub: 'Kõik trikid: redelid üles, laerõngad',
+      beginner: 'Algaja', beginnerSub: 'Redelid alumisest korrusest, laerõngasteta',
+      none: 'Selle nädala rada pole veel üleval. Rajad tulevad klubi rajaredaktorist.',
+      howTitle: 'Kuidas lennata',
+      how1: 'Ühenda pult USB-ga ja lülita see joystick-režiimi enne lehe avamist, siis kalibreeri kangid seadetes. Sobib ka mängupult või klaviatuur: W ja S gaas, A ja D pööre, nooled parem kang.',
+      how2: 'R viib tagasi stardijoonele, Escape peatab. Roheline värav alustab ringi.',
+      earlierTitle: 'Varasemad rajad',
+      fullText: 'Tahad lennata ka teisi radu ja maailmu? Täielik WebFPV simulaator on tasuta veebis.',
+      fullLink: 'Ava täielik WebFPV →',
+      credit: 'Põhineb simulaatoril',
+      source: 'lähtekood (GPL)',
+      updated: 'üles pandud {d}',
+      pieces: 'elementi', lap: 'ring',
+      trk: 'Laadi alla .trk',
+      fly: 'Lenda',
+    },
+    en: {
+      title: 'Fly the club track',
+      lead: 'This week\'s HOBIzone track in the browser: our hall, our gates. Practise at home and come to training ready.',
+      thisWeek: 'This week\'s track',
+      pro: 'Pro', proSub: 'Every trick: ladder climbs, the ceiling rings',
+      beginner: 'Beginner', beginnerSub: 'Bottom stage of each ladder, no ceiling rings',
+      none: 'This week\'s track isn\'t up yet. Tracks come from the club\'s track editor.',
+      howTitle: 'How to fly',
+      how1: 'Plug your radio in on USB and put it in joystick mode before opening the page, then calibrate the sticks in Settings. A gamepad or the keyboard works too: W and S throttle, A and D yaw, the arrows are the right stick.',
+      how2: 'R takes you back to the start line, Escape pauses. The green gate starts your lap.',
+      earlierTitle: 'Earlier tracks',
+      fullText: 'Want other tracks and worlds too? The full WebFPV simulator is free on the web.',
+      fullLink: 'Open the full WebFPV →',
+      credit: 'Based on the simulator',
+      source: 'source code (GPL)',
+      updated: 'set up {d}',
+      pieces: 'pieces', lap: 'lap',
+      trk: 'Download .trk',
+      fly: 'Fly',
+    },
+  };
+  let lang = 'et';
+  try { lang = localStorage.getItem('hzsim.lang') || (/^et\b/i.test(navigator.language || '') ? 'et' : 'en'); } catch (e) { /* no storage */ }
+  const q = new URLSearchParams(location.search).get('lang'); if (q === 'et' || q === 'en') lang = q;
+  const t = (k, v = {}) => (T[lang][k] || T.en[k] || k).replace(/\{(\w+)\}/g, (_, n) => (v[n] ?? ''));
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const $ = (id) => document.getElementById(id);
+  const flyLink = (payload) => `/index.html?map=custom&craft=whoop65&fly=1#hz=${payload}`;
+  const day = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : `${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`; };
+  let data = null;
+  function render() {
+    document.documentElement.lang = lang;
+    for (const b of document.querySelectorAll('.lang button')) b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
+    for (const n of document.querySelectorAll('[data-t]')) n.textContent = t(n.dataset.t);
+    const list = (data && Array.isArray(data.tracks) ? data.tracks : []).filter((x) => x && typeof x.pro === 'string' && /^[zj]\.[A-Za-z0-9_-]+$/.test(x.pro));
+    const w = list[0];
+    $('week').hidden = !w; $('none').hidden = !!w;
+    if (w) {
+      $('wName').textContent = w.name || w.code || '';
+      $('wFacts').innerHTML = [w.code ? esc(w.code) : '', w.pieces ? `<b>${Number(w.pieces)}</b> ${esc(t('pieces'))}` : '', w.lap ? `${esc(t('lap'))} <b>${Math.round(Number(w.lap))} m</b>` : '', w.savedAt ? esc(t('updated', { d: day(w.savedAt) })) : ''].filter(Boolean).join(' · ');
+      $('wPro').href = flyLink(w.pro);
+      $('wEasy').href = flyLink(/^[zj]\.[A-Za-z0-9_-]+$/.test(w.beginner || '') ? w.beginner : w.pro);
+      $('wMore').innerHTML = w.trk ? `<a href="${esc(w.trk)}" download>${esc(t('trk'))}</a>` : '';
+    }
+    const rest = list.slice(1, 11);
+    $('earlier').hidden = !rest.length;
+    $('list').innerHTML = rest.map((x) => `<li><span class="n">${esc(x.name || x.code || '')}</span><span class="d">${esc(day(x.savedAt))}</span><a href="${flyLink(x.pro)}">${esc(t('fly'))} · Pro</a>${x.beginner ? `<a href="${flyLink(x.beginner)}">${esc(t('beginner'))}</a>` : ''}${x.trk ? `<a href="${esc(x.trk)}" download>.trk</a>` : ''}</li>`).join('');
+  }
+  document.querySelector('.lang').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    lang = b.dataset.lang; try { localStorage.setItem('hzsim.lang', lang); } catch (err) { /* no storage */ }
+    render();
+  });
+  render();
+  fetch('/tracks.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((d) => { data = d; render(); }).catch(() => {});
+})();
+</script>
+</body>
+</html>

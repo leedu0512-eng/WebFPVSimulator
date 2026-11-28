@@ -1151,6 +1151,19 @@ export async function boot({ loading, bootStart, mapId }) {
    * awaited only where its answer is needed: just before the world is
    * built, which has to know which track it is building (featuredSettled).
    */
+  /*
+   * A HOBIZONE TRACK from tgiFlyDay arrives in the fragment as #hz= (src/share/hobizone.js):
+   * seated as a stock track, never published, so the ?share= fetch below is skipped too.
+   */
+  try {
+    if (!fromTinyLaps && /(^|[#&])hz=/.test(window.location.hash)) {
+      const { adoptHobizoneFromLocation } = await import('./share/hobizone.js');
+      const got = await adoptHobizoneFromLocation();
+      fromTinyLaps = got ? got.share : null;
+    }
+  } catch (e) {
+    ui.setBanner(`Could not open that HOBIzone track.\n${e.message ?? e}`, true);
+  }
   let featuredWait = null;
   try {
     const fromUrl = fromTinyLaps || await adoptShareFromLocation();
