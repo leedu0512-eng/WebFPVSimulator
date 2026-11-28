@@ -73,8 +73,24 @@ export function dressHobizoneRoom(scene, from, { y0, K, colliders, course = null
       colliders.addBox('obstacle', a.x * K, y0, a.z * K, b.x * K, y0 + h * K, b.z * K);
     };
     for (const pr of PROPS) {
-      if (pr.kind === 'quarter' || pr.kind === 'stairs') {
-        box(pr.x0, pr.x1, pr.y0, pr.y1, pr.h || 0.4);
+      if (pr.kind === 'quarter') {
+        /* As hall3d.js draws it: flat on the floor at x0 + r, curving up to r high at the wall (x0, 1.5 cm
+           off it), then upright to 2.2 m. It used to be one 40 cm box over x0 to x1, so the half metre of
+           floor in front of the curve was an invisible step and the curve above 40 cm was air (Janno
+           28.11.2026: "bumping into something invisible near the blue ramp"). Now eight slices, each as high
+           as the curve at its wall side, and the upright part. */
+        const r = pr.r || 1.6, xw = pr.x0 + 0.015, n = 8;
+        for (let i = 0; i < n; i++) {
+          const xa = xw + (r * i) / n, xb = xw + (r * (i + 1)) / n;
+          const d = r - (xa - xw);                       // distance in from the flat end, at the slice's wall side
+          box(xa, xb, pr.y0, pr.y1, r - Math.sqrt(Math.max(0, r * r - d * d)));
+        }
+        box(pr.x0, xw + 0.02, pr.y0, pr.y1, 2.2);
+      } else if (pr.kind === 'stairs') {
+        /* Step by step, as drawn, not one box as high as the top step. */
+        for (let i = 0; i < pr.steps; i++) {
+          box(pr.x0, pr.x1, pr.y0 + ((pr.y1 - pr.y0) * i) / pr.steps, pr.y1, (pr.h * (i + 1)) / pr.steps);
+        }
       } else if (pr.profile) {
         const n = 10, L = pr.y1 - pr.y0;
         for (let i = 0; i < n; i++) {

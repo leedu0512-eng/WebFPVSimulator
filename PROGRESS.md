@@ -76909,3 +76909,16 @@ Chromium, device emulation) and found, all in hobizone/sim.css:
   pack upright, nor on the logo sideways. The banner hangs 6 px lower, clear of the record line. The turn-sideways
   hint as a plate.
 Checked by pictures only (front page, loading, flight, pause; both ways); no page errors.
+
+### 2026-11-28 18:45, HOBIzone: the invisible wall in front of the blue ramp
+
+Janno: "the drone behaves weirdly near the blue ramp, like bumping into something invisible". room.js gave the
+quarter ramp one 40 cm box from the wall to x1 (1.6 m), but hall3d.js draws the curve from x0 + r (1.1 m) up to
+1.6 m high at the wall: half a metre of open floor in front of the ramp was a 40 cm invisible step, and the curve
+above 40 cm was air. Now eight slices, each as high as the curve at its wall side, plus the upright part to 2.2 m;
+the stairs step by step instead of one box as high as the top step. Checked with __colliderBoxes in the dev
+server: the slices are there, 1.6 m at the wall falling to 5 cm at the foot (in scene units 5.5 to 0.17).
+Cubes: Janno says their green indicators look wrong. Pictured a two-face cube in the dev server: the entry hole
+glows green from outside, the exit hole green from inside, the side holes dark. Not reproduced yet; asked him what
+he sees. tgiFlyDay's export now orders the faces by the way the cube is flown (it always went back then front;
+every generated cube is flown that way round today, so nothing changes in practice). hobizone/track/ copied again.
