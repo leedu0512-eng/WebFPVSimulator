@@ -206,10 +206,12 @@ footer a { color: var(--muted); }
   let lang = 'et';
   try { lang = localStorage.getItem('hzsim.lang') || (/^et\b/i.test(navigator.language || '') ? 'et' : 'en'); } catch (e) { /* no storage */ }
   const q = new URLSearchParams(location.search).get('lang'); if (q === 'et' || q === 'en') lang = q;
+  try { localStorage.setItem('hzsim.lang', lang); } catch (e) { /* no storage */ }
   const t = (k, v = {}) => (T[lang][k] || T.en[k] || k).replace(/\{(\w+)\}/g, (_, n) => (v[n] ?? ''));
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const $ = (id) => document.getElementById(id);
-  const flyLink = (payload, code = '', lv = 'pro') => `/index.html?map=custom&craft=whoop65&fly=1#hz=${payload}${code ? `&code=${encodeURIComponent(code)}&lv=${lv}` : ''}`;
+  // the sim opens in the language this page is in (Janno 28.11.2026)
+  const flyLink = (payload, code = '', lv = 'pro') => `/index.html?map=custom&craft=whoop65&fly=1&lang=${lang}#hz=${payload}${code ? `&code=${encodeURIComponent(code)}&lv=${lv}` : ''}`;
   const day = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : `${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`; };
   let data = null;
   function render() {
