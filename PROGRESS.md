@@ -76963,3 +76963,13 @@ instead of webfpv.org's og.jpg, with a HOBIzone description. Icons: the club's d
 (files/icons, the same black-and-orange set as tgiFlyDay), plus root favicon.ico and apple-touch-icon.png
 replaced, which browsers ask for without a link tag. Checked: every file served 200 on the dev server, the
 manifest parses. Not checked: a real share preview (needs the deploy; Facebook's Sharing Debugger re-reads it).
+
+### 2026-11-28 20:00, HOBIzone: names in random order with Aitäh! and Thank you!, supporters on the windows
+
+Janno: the wall names in random order, an "Aitäh!" and a "Thank you!" near them, and the supporters' logos on the
+windows, one per window. hall.js and hall3d.js copied again from tgiFlyDay (version 2026.11.28-1954) with this
+project's header: a new shuffle every time the hall is built, AITÄH! before the names and THANK YOU! after them
+(bigger, black on the orange wall), and windowLogos: one supporter per window in the website's order round the
+hall, the website's light-background versions (src/render/hobizone/logos/supporter-*-on-light.svg, from the hub,
+not recoloured), at its optical heights, never wider than the window less 14 cm. hobizone/track/ copied again.
+Checked in the dev server with a stand-in names list: names, both words and the window logos show; no page errors.
