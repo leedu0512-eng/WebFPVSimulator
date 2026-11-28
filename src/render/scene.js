@@ -40,6 +40,7 @@
  */
 
 import { isHobizone, dressHobizoneRoom } from './hobizone/room.js';
+import { gearOf, cubeCentres, dressGear } from './hobizone/gear.js';
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import {
@@ -3681,6 +3682,8 @@ function coursePlacements(course) {
          * document by trackdoc rather than counted here, so the builder's
          * preview and the world deal the sponsors out the same way. */
         dress: structure.dress,
+        /* HOBIzone's copy: the club's own ring, cube or hexagon in place of the stock frame (hobizone/gear.js). */
+        gear: isHobizone(course) ? gearOf(structure.name) : null,
         flagSigns: structure.flagSigns,
         flagLeans: structure.flagLeans,
         flagH: structure.flagH,
@@ -3733,6 +3736,7 @@ function coursePlacements(course) {
       primary: 0,
       elementId: l.elementId,
       dress: structure.dress,
+      gear: isHobizone(course) ? gearOf(structure.name) : null,
       /* No pass goes through it, so no face is the approach face. */
       bothWays: true,
       stations: [],
@@ -6185,6 +6189,8 @@ export async function buildFieldScene(shell, onProgress, course = null, quality 
   /* A RaceGOW room's furniture is not a MultiGP field's. See obstacle(). */
   const micro = Boolean(course && course.trackClass === 'micro');
 
+  /* HOBIzone's copy: where each fabric cube's middle is, from its faces (hobizone/gear.js). */
+  const hzCubes = hobizoneHall ? cubeCentres(placements, MICRO_SCALE) : null;
   for (let i = 0; i < placements.length; i += 1) {
     const st = placements[i];
     const flyOrder = st.plateIndex;
@@ -6211,6 +6217,9 @@ export async function buildFieldScene(shell, onProgress, course = null, quality 
               flagPoleR: st.flagPoleR,
             }))));
     const g = made.group;
+    if (st.gear && hzCubes) {
+      dressGear(st, made, MICRO_SCALE, hzCubes);
+    }
     const y = height(st.x, st.z) + st.baseY;
     const yaw = st.yaw;
     const p = { x: st.x, z: st.z };

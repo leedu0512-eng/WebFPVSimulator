@@ -45,6 +45,7 @@
  */
 
 import { HOBIZONE, hzBootRedirect, hzMark } from './hobizone/mode.js';
+import { startHzI18n } from './hobizone/i18n.js';
 import { postLap } from './hobizone/board.js';
 import * as THREE from 'three';
 import { buildShell } from './render/shell.js';
@@ -157,6 +158,9 @@ if (hzBootRedirect()) {
   await new Promise(() => {});
 }
 hzMark();
+if (HOBIZONE) {
+  startHzI18n();   // Estonian, when the front page is in Estonian
+}
 
 /*
  * The module's bytes, resolved against this file rather than the site root.

@@ -44,7 +44,7 @@ export function dressHobizoneRoom(scene, from, { y0, K, colliders, course = null
   if (course && Array.isArray(course.structures)) {
     const stacks = new Map();
     for (const st of course.structures) {
-      if (!st || !st.floating || !st.dims) continue;
+      if (!st || !st.floating || !st.dims || st.type !== 'hexGate') continue;   // a ring hangs by its own loops (gear.js)
       const key = `${Math.round(st.x * 10)},${Math.round(st.z * 10)}`;
       const top = (st.dims.sillH || 0) + (st.dims.clearH || 0);
       const s0 = stacks.get(key) || { x: st.x, z: st.z, top: 0, low: Infinity };

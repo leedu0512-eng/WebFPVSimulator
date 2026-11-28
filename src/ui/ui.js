@@ -9714,7 +9714,8 @@ export class Ui {
    * them.
    */
   maybeOfferFeel() {
-    if (this.settings.feelAsked) {
+    /* HOBIzone's copy never asks: the form reports to WebFPV (Janno 28.11.2026: "can we skip that?"). */
+    if (HOBIZONE || this.settings.feelAsked) {
       return;
     }
     /*
