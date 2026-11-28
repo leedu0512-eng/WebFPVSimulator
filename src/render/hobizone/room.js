@@ -25,7 +25,7 @@ export { HOBIZONE_ROOM } from './size.js';
 
 /* Hide what the room painted (everything added to the scene since `from`, lights kept), then
  * add the hall. Returns the group. */
-export function dressHobizoneRoom(scene, from, { y0, K, colliders }) {
+export function dressHobizoneRoom(scene, from, { y0, K, colliders, course = null }) {
   for (const o of scene.children.slice(from)) {
     if (!o.isLight) {
       o.visible = false;
@@ -38,6 +38,29 @@ export function dressHobizoneRoom(scene, from, { y0, K, colliders }) {
   group.scale.setScalar(K);
   group.position.y = y0;
   scene.add(group);
+  /* The rope each hanging piece hangs by (rings, the hexagon ladder: `floating` in the document), from its
+   * top up to the ceiling cable. A stack hangs by its top stage only; a stack standing on the floor (its
+   * lowest opening at the floor) hangs by nothing. Paint only, too thin to hit. */
+  if (course && Array.isArray(course.structures)) {
+    const stacks = new Map();
+    for (const st of course.structures) {
+      if (!st || !st.floating || !st.dims) continue;
+      const key = `${Math.round(st.x * 10)},${Math.round(st.z * 10)}`;
+      const top = (st.dims.sillH || 0) + (st.dims.clearH || 0);
+      const s0 = stacks.get(key) || { x: st.x, z: st.z, top: 0, low: Infinity };
+      s0.top = Math.max(s0.top, top); s0.low = Math.min(s0.low, st.dims.sillH || 0);
+      stacks.set(key, s0);
+    }
+    const ropeMat = new THREE.MeshBasicMaterial({ color: 0x8a8a8a });
+    for (const st of stacks.values()) {
+      if (st.low < 0.15 * K) continue;   // it stands on the floor
+      const from = y0 + st.top + 0.03 * K, to = y0 + HALL.h * K, len = to - from;
+      if (len <= 0.01) continue;
+      const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.006 * K, 0.006 * K, len, 6), ropeMat);
+      rope.position.set(st.x, from + len / 2, st.z);
+      scene.add(rope);
+    }
+  }
   /* The jumps, mats and benches as boxes, a ramp as a few slices of its profile. */
   if (colliders) {
     const box = (x0, x1, ya, yb, h) => {

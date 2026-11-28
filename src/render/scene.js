@@ -6032,7 +6032,7 @@ export async function buildFieldScene(shell, onProgress, course = null, quality 
       }
     }
     if (hobizoneHall) {
-      dressHobizoneRoom(scene, roomFrom, { y0, K, colliders });
+      dressHobizoneRoom(scene, roomFrom, { y0, K, colliders, course });
     }
   }
   /* Hoisted above the obstacles so their static parts can bake into the same
