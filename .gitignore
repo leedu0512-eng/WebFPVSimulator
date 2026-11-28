@@ -23,3 +23,6 @@ tracks/_review/
 # f9e0804 and weigh 75 MB, which is not a thing to carry twice.
 assets/music-src/
 /tracks.json
+
+# three.js is served from here (HOBIzone copy): its build/ folder must be committed
+!vendor/three@0.160.0/build/

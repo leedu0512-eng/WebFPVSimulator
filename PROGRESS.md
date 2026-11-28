@@ -76844,3 +76844,13 @@ a stock track, the flight starts on the grid with 14 gates, and the hall stands 
 room. Nothing went wrong on the way except one missing constant (the cable positions) in the
 first copy of the hall drawing. Not run: `npm run verify` (no physics, plant, ABI or build
 change).
+
+## 2026-11-28: HOBIzone copy, fixes from the Sim session
+
+- three.js `build/three.module.js` was missing from the branch (the repository's `build/` ignore line). Added
+  with a `!vendor/three@0.160.0/build/` line; only the module build is kept. Same file as npm's 0.160.0
+  (sha256 76dea815...).
+- The hall floor flickered: the carpet lay at the terrain's own height and the floor layers were 1 to 3 mm
+  apart. The hall drawing (copied again from tgiFlyDay's hall3d.js) now lifts the floor and layers it with
+  polygon offsets. Checked by flying the test track: the floor draws clean in the screenshot.
+- Front page: with no track, Pro and Beginner are dimmed and dead and the card says the track isn't up yet.

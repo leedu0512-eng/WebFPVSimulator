@@ -39,11 +39,13 @@ h1 { margin: 0; font: 900 clamp(48px, 9vw, 104px)/.88 'Big Shoulders Stencil', '
 .week h2 { margin: 0; font: 900 clamp(32px, 5vw, 52px)/1 'Big Shoulders', sans-serif; text-transform: uppercase; }
 .facts { font: 700 18px 'Big Shoulders', sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .facts b { color: var(--text); }
+.week h2:empty { display: none; }
 .go { display: flex; flex-wrap: wrap; gap: 14px; }
 .go a { display: grid; gap: 4px; min-width: min(100%, 280px); flex: 1; padding: 20px 24px; border-radius: 12px; text-decoration: none; background: var(--panel-2); border: 2px solid var(--line); font: 900 34px/1 'Big Shoulders', sans-serif; text-transform: uppercase; letter-spacing: .03em; }
 .go a small { font: 500 15px/1.35 'Archivo', sans-serif; text-transform: none; letter-spacing: 0; color: var(--muted); }
 .go a.pro { background: var(--accent); border-color: var(--accent); color: #000; }
 .go a.pro small { color: #2a1400; }
+.go.off a { opacity: .35; pointer-events: none; cursor: default; }
 .more { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; color: var(--muted); font-size: 15px; }
 .more a { color: var(--accent); }
 .how { display: grid; gap: 8px; color: var(--muted); line-height: 1.5; font-size: 16px; }
@@ -75,7 +77,7 @@ footer a { color: var(--muted); }
     <h1 data-t="title"></h1>
     <p class="lead" data-t="lead"></p>
   </section>
-  <section class="week" id="week" hidden>
+  <section class="week" id="week">
     <div class="tag" data-t="thisWeek"></div>
     <h2 id="wName"></h2>
     <div class="facts" id="wFacts"></div>
@@ -162,7 +164,12 @@ footer a { color: var(--muted); }
     for (const n of document.querySelectorAll('[data-t]')) n.textContent = t(n.dataset.t);
     const list = (data && Array.isArray(data.tracks) ? data.tracks : []).filter((x) => x && typeof x.pro === 'string' && /^[zj]\.[A-Za-z0-9_-]+$/.test(x.pro));
     const w = list[0];
-    $('week').hidden = !w; $('none').hidden = !!w;
+    /* No track yet: the card stays, its buttons dimmed and dead, with the line saying why (Janno 28.11.2026:
+       "can't click on Pro or Beginner" on an empty list). */
+    $('week').hidden = false; $('none').hidden = true;
+    $('week').querySelector('.go').classList.toggle('off', !w);
+    for (const id of ['wPro', 'wEasy']) { if (!w) $(id).removeAttribute('href'); $(id).setAttribute('aria-disabled', String(!w)); }
+    if (!w) { $('wName').textContent = ''; $('wFacts').textContent = t('none'); $('wMore').innerHTML = ''; }
     if (w) {
       $('wName').textContent = w.name || w.code || '';
       $('wFacts').innerHTML = [w.code ? esc(w.code) : '', w.pieces ? `<b>${Number(w.pieces)}</b> ${esc(t('pieces'))}` : '', w.lap ? `${esc(t('lap'))} <b>${Math.round(Number(w.lap))} m</b>` : '', w.savedAt ? esc(t('updated', { d: day(w.savedAt) })) : ''].filter(Boolean).join(' · ');
