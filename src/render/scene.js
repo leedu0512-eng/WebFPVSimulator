@@ -5811,6 +5811,8 @@ export async function buildFieldScene(shell, onProgress, course = null, quality 
   let wallArt = null;
   /* HOBIzone's copy: a course made in tgiFlyDay flies in the club's own hall (./hobizone/room.js). */
   const hobizoneHall = isHobizone(course);
+  /* HOBIzone's copy: the hall's sloped jumps and quarter ramp as a height surface (room.js), asked by height below. */
+  let hzSurface = null;
   const roomFrom = scene.children.length;
   if (indoor) {
     /*
@@ -6036,7 +6038,8 @@ export async function buildFieldScene(shell, onProgress, course = null, quality 
       }
     }
     if (hobizoneHall) {
-      dressHobizoneRoom(scene, roomFrom, { y0, K, colliders, course });
+      const hzRoom = dressHobizoneRoom(scene, roomFrom, { y0, K, colliders, course });
+      hzSurface = (hzRoom && hzRoom.userData && hzRoom.userData.surface) || null;
     }
   }
   /* Hoisted above the obstacles so their static parts can bake into the same
@@ -7763,7 +7766,13 @@ export async function buildFieldScene(shell, onProgress, course = null, quality 
      * stays on the dirt and the stands do not sit on themselves.
      */
     height: (x, z, fromY) => {
-      const g = height(x, z);
+      let g = height(x, z);
+      if (hzSurface) {
+        const top = hzSurface(x, z);
+        if (top != null && top > g) {
+          g = top;
+        }
+      }
       if (!padDecks.length && !clubDecks.length) {
         return g;
       }

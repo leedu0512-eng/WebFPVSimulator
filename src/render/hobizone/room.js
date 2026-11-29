@@ -63,7 +63,38 @@ export function dressHobizoneRoom(scene, from, { y0, K, colliders, course = null
       scene.add(rope);
     }
   }
-  /* The jumps, mats and benches as boxes, a ramp as a few slices of its profile. */
+  /*
+   * THE SLOPES ARE GROUND, the flat things boxes. A collider box has a flat top and upright sides, so the
+   * jumps and the blue quarter ramp were stacks of slices, each as high as its high side: a staircase
+   * whose edges stood out of the drawn slope (a pilot, 29.11.2026: "an invisible obstacle on this slope,
+   * the slope is more like stairs"). The curved and sloped props are now a height surface the scene's
+   * contact asks like terrain (group.userData.surface, read by scene.js view.height), so the quad slides
+   * over the slope it sees; benches, mats and the stairs keep their boxes, whose sides are real.
+   */
+  const surfaceAt = (hx, hy) => {
+    let h = 0;
+    for (const pr of PROPS) {
+      if (hx < pr.x0 || hx > pr.x1 || hy < pr.y0 || hy > pr.y1) continue;
+      if (pr.kind === 'quarter') {
+        const r = pr.r || 1.6, d = Math.min(r, Math.max(0, pr.x0 + 0.015 + r - hx));
+        h = Math.max(h, r - Math.sqrt(Math.max(0, r * r - d * d)));
+      } else if (!pr.kind && pr.profile) {
+        const u = (hy - pr.y0) / (pr.y1 - pr.y0), p = pr.profile;
+        for (let j = 1; j < p.length; j++) {
+          if (u <= p[j][0]) {
+            const t = (u - p[j - 1][0]) / ((p[j][0] - p[j - 1][0]) || 1);
+            h = Math.max(h, p[j - 1][1] + t * (p[j][1] - p[j - 1][1]));
+            break;
+          }
+        }
+      }
+    }
+    return h;
+  };
+  group.userData.surface = (x, z) => {
+    const h = surfaceAt(x / K + HALL.w / 2, -z / K + HALL.l / 2);
+    return h > 0.005 ? y0 + h * K : null;
+  };
   if (colliders) {
     const box = (x0, x1, ya, yb, h) => {
       if (h < 0.03) {
@@ -74,40 +105,15 @@ export function dressHobizoneRoom(scene, from, { y0, K, colliders, course = null
     };
     for (const pr of PROPS) {
       if (pr.kind === 'quarter') {
-        /* As hall3d.js draws it: flat on the floor at x0 + r, curving up to r high at the wall (x0, 1.5 cm
-           off it), then upright to 2.2 m. It used to be one 40 cm box over x0 to x1, so the half metre of
-           floor in front of the curve was an invisible step and the curve above 40 cm was air (Janno
-           28.11.2026: "bumping into something invisible near the blue ramp"). Now eight slices, each as high
-           as the curve at its wall side, and the upright part. */
-        const r = pr.r || 1.6, xw = pr.x0 + 0.015, n = 8;
-        for (let i = 0; i < n; i++) {
-          const xa = xw + (r * i) / n, xb = xw + (r * (i + 1)) / n;
-          const d = r - (xa - xw);                       // distance in from the flat end, at the slice's wall side
-          box(xa, xb, pr.y0, pr.y1, r - Math.sqrt(Math.max(0, r * r - d * d)));
-        }
-        box(pr.x0, xw + 0.02, pr.y0, pr.y1, 2.2);
+        /* The curve is ground now (surface below); only the upright part above it is a wall. */
+        box(pr.x0, pr.x0 + 0.035, pr.y0, pr.y1, 2.2);
       } else if (pr.kind === 'stairs') {
         /* Step by step, as drawn, not one box as high as the top step. */
         for (let i = 0; i < pr.steps; i++) {
           box(pr.x0, pr.x1, pr.y0 + ((pr.y1 - pr.y0) * i) / pr.steps, pr.y1, (pr.h * (i + 1)) / pr.steps);
         }
       } else if (pr.profile) {
-        const n = 10, L = pr.y1 - pr.y0;
-        for (let i = 0; i < n; i++) {
-          const u0 = i / n, u1 = (i + 1) / n;
-          let h = 0;
-          for (const u of [u0, (u0 + u1) / 2, u1]) {
-            const p = pr.profile;
-            for (let j = 1; j < p.length; j++) {
-              if (u <= p[j][0]) {
-                const t = (u - p[j - 1][0]) / ((p[j][0] - p[j - 1][0]) || 1);
-                h = Math.max(h, p[j - 1][1] + t * (p[j][1] - p[j - 1][1]));
-                break;
-              }
-            }
-          }
-          box(pr.x0, pr.x1, pr.y0 + u0 * L, pr.y0 + u1 * L, h);
-        }
+        /* Sloped: ground (surface below), not boxes. */
       } else if (pr.h) {
         box(pr.x0, pr.x1, pr.y0, pr.y1, pr.h);
       }

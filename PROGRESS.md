@@ -76973,3 +76973,17 @@ project's header: a new shuffle every time the hall is built, AITÄH! before the
 hall, the website's light-background versions (src/render/hobizone/logos/supporter-*-on-light.svg, from the hub,
 not recoloured), at its optical heights, never wider than the window less 14 cm. hobizone/track/ copied again.
 Checked in the dev server with a stand-in names list: names, both words and the window logos show; no page errors.
+
+### 2026-11-29 02:35, HOBIzone: the hall's slopes are ground, not stairs of boxes
+
+A pilot's report via Janno: "selle kallaku peal on mingi nähtamatu takistus, kallak on vist pigem trepp" (an
+invisible obstacle on this slope, the slope is more like stairs). The colliders were boxes only, so every sloped
+prop was a staircase: the jumps ten slices, the blue quarter ramp eight (my fix of 28.11), each slice as high as
+its high side, so the edges stood out of the drawn slope. Now room.js gives the scene a height surface for the
+sloped props (the profiled jumps: kicker, hump, tables; the quarter ramp's curve), group.userData.surface, and
+scene.js view.height takes the higher of the floor and that surface, the way it already asks terrain and decks.
+Their boxes are gone; the quarter ramp keeps a thin upright wall box above the curve, and benches, mats and the
+stairs keep their boxes (their sides are real). Checked in the dev server with __surface: kicker 0.30 m, hump
+0.62 / 0.75 / 0.27 m up, top and down, quarter 0.85 / 0.22 / 0.02 m from the wall out, floor 0 in front;
+__colliderBoxes: one box at the quarter (its wall), none on the hump; no page errors. Not flown: whether the
+plant's contact likes these slopes is for the pilot to feel.
