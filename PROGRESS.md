@@ -77005,3 +77005,8 @@ the counter, tables, lockers, sofas and the rest (not chairs or stools). Checked
 render, no page errors; a point test on __colliderBoxes(0, 0, 1e6): pit back wall, the wall between the rooms,
 the end wall and the counter solid; both doorways, the curtain, over the counter and the rooms' air open. Not
 flown by a pilot.
+
+### 2026-12-01, HOBIzone: the track viewer copy refreshed
+
+hobizone/track/ copied again from tgiFlyDay (tools/copy-viewer.mjs) for the new hall.js and hall3d.js; the viewer
+leaves the rooms off, so it looks as before.
