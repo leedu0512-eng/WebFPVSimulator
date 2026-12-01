@@ -77020,3 +77020,9 @@ room's benches all along its street and back walls, shelves along its lobby wall
 (y -12.8); a closed room in the lobby's corner by the pit (hall.js PIT.lobby.block, a solid box with its door and
 the results and posters on its faces), so the lobby is an L; the way out at x 4.75 and a wider kitchen. hall.js and
 hall3d.js copied from tgiFlyDay; the viewer copy refreshed. Checked in the dev server: renders, no page errors.
+
+### 2026-12-01 19:20, HOBIzone: lockers back, the tables' colours
+
+Janno: the lockers and rack come back (by the build room door); the big middle tables are white, the two other
+big ones covered in felt, the rest white, the timing desk reddish; the dark block is the WC and the lift shaft,
+never entered (a solid box stays right). hall.js copied from tgiFlyDay, the viewer copy refreshed.
