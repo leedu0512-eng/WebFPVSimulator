@@ -77010,3 +77010,13 @@ flown by a pilot.
 
 hobizone/track/ copied again from tgiFlyDay (tools/copy-viewer.mjs) for the new hall.js and hall3d.js; the viewer
 leaves the rooms off, so it looks as before.
+
+### 2026-12-01 19:20, HOBIzone: the rooms laid out from Janno's marked-up plan
+
+Janno drew over the floor plan (Group_1.png): no red carpet or lockers; an L-shaped timing desk in the corner with
+the big screen turned 24 degrees beside it; new tables (the big felt tables pushed together in the middle, a red and
+a white table by the white wall, tables by the orange side); the curtain moved to the orange side (x 8.8); the build
+room's benches all along its street and back walls, shelves along its lobby wall, its lobby door near the back
+(y -12.8); a closed room in the lobby's corner by the pit (hall.js PIT.lobby.block, a solid box with its door and
+the results and posters on its faces), so the lobby is an L; the way out at x 4.75 and a wider kitchen. hall.js and
+hall3d.js copied from tgiFlyDay; the viewer copy refreshed. Checked in the dev server: renders, no page errors.
