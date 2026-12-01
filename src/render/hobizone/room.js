@@ -17,7 +17,7 @@
  */
 import * as THREE from 'three';
 import { buildHall, HALL } from './hall3d.js';
-import { PROPS } from './hall.js';
+import { PROPS, pitSolids } from './hall.js';
 
 export const isHobizone = (course) => Boolean(course && course.trackClass === 'micro' && course.series === 'HOBIzone');
 
@@ -36,7 +36,7 @@ export function dressHobizoneRoom(scene, from, { y0, K, colliders, course = null
   const V = (x, y, z) => new THREE.Vector3(x - HALL.w / 2, z, -(y - HALL.l / 2));
   /* This week's thank-you names on the orange wall (Janno 28.11.2026), from the portal's public list through
    * this host; no list, no names. */
-  buildHall(group, V, { names: fetch('/api/hz/tgiflyday/wall-names', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((d) => (Array.isArray(d && d.names) ? d.names : [])).catch(() => []) });
+  buildHall(group, V, { rooms: true, names: fetch('/api/hz/tgiflyday/wall-names', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((d) => (Array.isArray(d && d.names) ? d.names : [])).catch(() => []) });
   group.scale.setScalar(K);
   group.position.y = y0;
   scene.add(group);
@@ -103,6 +103,12 @@ export function dressHobizoneRoom(scene, from, { y0, K, colliders, course = null
       const a = V(x0, ya, 0), b = V(x1, yb, h);
       colliders.addBox('obstacle', a.x * K, y0, a.z * K, b.x * K, y0 + h * K, b.z * K);
     };
+    /* The pit, the build room and the lobby behind the rail: their walls and doorways, the lower ceilings,
+     * the tables, counter, lockers, sofas and the rest (hall.js pitSolids), and the hall's black end wall. */
+    for (const b of pitSolids()) {
+      const p = V(b.x0, b.y0, b.z0), q = V(b.x1, b.y1, b.z1);
+      colliders.addBox('obstacle', Math.min(p.x, q.x) * K, y0 + b.z0 * K, Math.min(p.z, q.z) * K, Math.max(p.x, q.x) * K, y0 + b.z1 * K, Math.max(p.z, q.z) * K);
+    }
     for (const pr of PROPS) {
       if (pr.kind === 'quarter') {
         /* The curve is ground now (surface below); only the upright part above it is a wall. */

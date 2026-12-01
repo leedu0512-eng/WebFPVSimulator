@@ -76987,3 +76987,21 @@ stairs keep their boxes (their sides are real). Checked in the dev server with _
 0.62 / 0.75 / 0.27 m up, top and down, quarter 0.85 / 0.22 / 0.02 m from the wall out, floor 0 in front;
 __colliderBoxes: one box at the quarter (its wall), none on the hump; no page errors. Not flown: whether the
 plant's contact likes these slopes is for the pilot to feel.
+
+### 2026-12-01, HOBIzone: the rooms behind the pilots' rail to fly round in
+
+Janno: "extend the model when flying in the sim, so kids can play around" (the track itself stays on the hall's
+carpet). From ~50 photos and his sketch (pit 7 m deep; the build room 4 m wide and the lobby beside it, 7 m; the
+stairs, the way out and the kitchen beyond): hall.js PIT and hall3d.js buildPit, copied from tgiFlyDay as before,
+draw the pit (blue floor, the race director's corner with the timing PC and the big screen, the counter on the
+rail with bar stools, long tables, the white gantry, the lockers, RC car bodies hanging on cables), the build room
+(benches under car bodies, green shelves) and the lobby (black floor, sofas, the old shop's pegboards, the kitchen
+niche under the HOBIshop sign, WC, shoes and coats, the club logo), joined by the open door, the black curtain and
+the door between them. buildHall takes `rooms: true`; tgiFlyDay's track pages leave it off. size.js: the room is
+14.4 m deeper behind the rail and kept centred on the hall's middle (where trackdoc.js places the gates), so it
+reaches as far past the black end wall; room.js adds hall.js pitSolids as colliders: the black end wall, the pit's
+back wall with the two doorways, the wall between the rooms with its door, the rooms' lower ceilings, the beams,
+the counter, tables, lockers, sofas and the rest (not chairs or stools). Checked in the dev server: the four views
+render, no page errors; a point test on __colliderBoxes(0, 0, 1e6): pit back wall, the wall between the rooms,
+the end wall and the counter solid; both doorways, the curtain, over the counter and the rooms' air open. Not
+flown by a pilot.
