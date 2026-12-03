@@ -196,6 +196,20 @@ const ET = {
   "Fly again": "Lenda veel",
   "Back to title": "Avalehele",
   "Next track": "Järgmine rada",
+  // the first-flight guide (src/ui/firstflight.js), 03.12.2026
+  "Ease the throttle up to take off": "Õhkutõusuks anna tasa gaasi",
+  "Low and slow, the room is small": "Madalalt ja aeglaselt, ruum on väike",
+  "Through. The next gate turns green": "Läbi! Järgmine värav läheb roheliseks",
+  "Red is the same gate, wrong side": "Punane on sama värav, aga vale pool",
+  "No gates here. Fly where you like": "Siin väravaid pole. Lenda, kuhu tahad",
+  "Angle levels itself. M for Acro": "Angle loodib end ise. M vahetab Acro peale",
+  "Acro holds its attitude. M for Angle": "Acro hoiab asendit. M vahetab Angle peale",
+  "Angle levels itself when you let go": "Angle loodib end, kui kangi lahti lased",
+  "Acro holds its attitude when you let go": "Acro hoiab asendit, kui kangi lahti lased",
+  "R puts you back on the line. Escape pauses": "R viib tagasi stardijoonele, Esc paneb pausile",
+  "R puts you back on the start. Escape pauses": "R viib tagasi starti, Esc paneb pausile",
+  "Pause, then Restart puts you back on the line": "Peata sõit ja „Alusta sõitu uuesti“ viib tagasi stardijoonele",
+  "Pause, then Restart puts you back on the start": "Peata sõit ja „Alusta sõitu uuesti“ viib tagasi starti",
 };
 // titles and aria-labels that differ from the same words as text (the music player's "Next track" is a song)
 const ET_ATTR = {
@@ -208,6 +222,10 @@ const ET_ATTR = {
   "Weight value": "Kaalu väärtus",
 };
 const tx = (s) => ET[s] ?? null;
+const SIDE = { left: 'vasak', right: 'parem' };
+const SIDE_G = { left: 'vasaku', right: 'parema' };
+const KEY_P = { W: 'W-d', 'the up arrow': 'üles-nooleklahvi' };   // what you hold down (partitive)
+const KEY_C = { W: 'W-ga', 'the up arrow': 'üles-nooleklahviga' }; // what you tip with
 const PATTERNS = [
   // two results texts that came after the review (28.11.2026): to check with the reviewer
   [/^Best lap (.+), a track record$/, (m) => `Parim ring ${m[1]}, rajarekord`],
@@ -216,7 +234,13 @@ const PATTERNS = [
   [/^(\d+(?:\.\d+)?) volts$/, (m) => `${m[1].replace('.', ',')} V`],
   [/^Weight (\d+)%$/, (m) => `Kaal ${m[1]}%`],
   [/^Camera angle (-?\d+)°$/, (m) => `Kaamera nurk ${m[1]}°`],
-  [/^Hold (.+) to take off$/, (m) => `Hoia õhkutõusuks ${m[1]} all`],
+  [/^Hold (.+) to take off$/, (m) => `Hoia õhkutõusuks ${KEY_P[m[1]] ?? m[1]} all`],
+  // the first-flight guide (src/ui/firstflight.js), 03.12.2026
+  [/^Push the (left|right) plate up to take off$/, (m) => `Õhkutõusuks lükka ${SIDE[m[1]]} plaat üles`],
+  [/^Push the (left|right) plate up, then throttle on the (left|right)$/, (m) => `Lükka ${SIDE[m[1]]} plaat üles ja anna ${SIDE_G[m[2]]} plaadiga gaasi`],
+  [/^Ease the (left|right) stick forward, then throttle$/, (m) => `Lükka ${SIDE[m[1]]} kang tasa ette ja anna gaasi`],
+  [/^Tip forward with (.+), then throttle$/, (m) => `Kalluta ${KEY_C[m[1]] ?? m[1]} ette ja anna gaasi`],
+  [/^Gate by gate\. (.+)$/, (m) => `Värav värava järel. ${line(m[1]).trim()}`],
   [/^(\d+(?:\.\d+)?)% stick$/, (m) => `${m[1].replace('.', ',')}% kangi käigust`],
   [/^(\d+) deg\/s$/, (m) => `${m[1]} °/s`],
   [/^Mode (\d)$/, (m) => `Režiim ${m[1]}`],

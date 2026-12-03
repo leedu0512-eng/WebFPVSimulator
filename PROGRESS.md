@@ -77026,3 +77026,12 @@ hall3d.js copied from tgiFlyDay; the viewer copy refreshed. Checked in the dev s
 Janno: the lockers and rack come back (by the build room door); the big middle tables are white, the two other
 big ones covered in felt, the rest white, the timing desk reddish; the dark block is the WC and the lift shaft,
 never entered (a solid box stays right). hall.js copied from tgiFlyDay, the viewer copy refreshed.
+
+### 2026-12-03 16:35, HOBIzone: the first-flight guide in Estonian
+
+Website Code saw the take-off guide's second hint in English with EST on (via sim Code, 03.12.2026). Every line
+src/ui/firstflight.js can show now has Estonian in src/hobizone/i18n.js: the whoop's "Low and slow, the room is
+small", the nose-down lines for keys, gamepad and touch, the gate lines, Restart and Escape, freestyle's Angle and
+Acro lines. "Hold the up arrow to take off" used to come out half English; the keys now have their own forms.
+Checked by printing every line textOf() gives (3 kinds, 3 devices, both stick modes, both flight modes) through
+translate(): no English left. Words spell-checked with the Estonian tools.
