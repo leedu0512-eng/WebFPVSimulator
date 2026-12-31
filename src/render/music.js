@@ -157,6 +157,8 @@ export class Music {
     this.enabled = false;
     this.level = 0.5;
     this.selection = 'rotation';
+    /* HOBIzone's copy: a course with its own song. While it is set it is the whole flight crate, on a loop. */
+    this.house = null;
     /*
      * Which crate is on the element. A visit opens in the menus, always:
      * there is no way to reach a flight without crossing one.
@@ -281,17 +283,23 @@ export class Music {
    * pair of accessors so that nothing else in this file has to spell the
    * conditional out and get it the wrong way round once. */
   crate() {
+    if (this.context !== 'menu' && this.house) {
+      return [this.house];
+    }
     return this.context === 'menu' ? MENU_TRACKS : TRACKS;
   }
 
   crateIndex() {
+    if (this.context !== 'menu' && this.house) {
+      return 0;
+    }
     return this.context === 'menu' ? this.menuIndex : this.flightIndex;
   }
 
   setCrateIndex(i) {
     if (this.context === 'menu') {
       this.menuIndex = i;
-    } else {
+    } else if (!this.house) {
       this.flightIndex = i;
     }
   }
@@ -512,6 +520,25 @@ export class Music {
     this.emitChange();
   }
 
+  /* HOBIzone's copy: the song of the course being flown, or null. The pilot's own pick and his place in the
+   * crate are kept for the next course. */
+  setHouse(rec) {
+    const next = rec || null;
+    if (next === this.house) {
+      return;
+    }
+    if (this.context !== 'flight') {
+      this.house = next;
+      return;
+    }
+    this.rememberTime();
+    this.house = next;
+    this.applyCrate();
+    this.dropWarm();
+    this.loadCurrent(false);
+    this.emitChange();
+  }
+
   /* Skip inside whatever crate is playing. In the menus that is two
    * records and skipping is a toggle, which is the honest behaviour for a
    * button sitting next to the name of the thing it would skip. */
@@ -525,7 +552,7 @@ export class Music {
     this.rememberTime();
     this.setCrateIndex((this.crateIndex() + step + n) % n);
     this.applyCrate();
-    if (this.context === 'flight' && this.selection !== 'rotation') {
+    if (this.context === 'flight' && !this.house && this.selection !== 'rotation') {
       this.selection = this.track.id;
     }
     if (this.enabled) {
@@ -584,8 +611,8 @@ export class Music {
     if (!this.el) {
       return;
     }
-    const url = trackUrl(this.track.id, this.ext);
-    this.el.loop = this.context === 'flight' && this.selection !== 'rotation';
+    const url = trackUrl(this.track.id, this.track.ext || this.ext);
+    this.el.loop = this.context === 'flight' && (Boolean(this.house) || this.selection !== 'rotation');
     if (this.loadedUrl !== url) {
       this.loadedUrl = url;
       this.el.src = url;
@@ -696,7 +723,7 @@ export class Music {
       return near ? MENU_TRACKS[(this.menuIndex + 1) % MENU_TRACKS.length].id : '';
     }
     /* A pinned track loops, so there is no next. */
-    if (this.selection !== 'rotation' || !near) {
+    if (this.house || this.selection !== 'rotation' || !near) {
       return '';
     }
     if (buffered === 0 || el.buffered.end(buffered - 1) < dur - 0.5) {

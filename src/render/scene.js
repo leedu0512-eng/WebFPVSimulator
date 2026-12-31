@@ -41,7 +41,7 @@
 
 import { isHobizone, dressHobizoneRoom } from './hobizone/room.js';
 import { gearOf, cubeCentres, dressGear } from './hobizone/gear.js';
-import { isArctic, arcticNumber } from '../hobizone/arctic.js';
+import { isArctic, arcticNumber, ARCTIC_RECORD } from '../hobizone/arctic.js';
 import { buildArcticHall } from './hobizone/arctic.js';
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -7697,6 +7697,8 @@ export async function buildFieldScene(shell, onProgress, course = null, quality 
      * The built in field has no document, so it is full sized.
      */
     trackClass: (course && course.trackClass) || 'full',
+    /* HOBIzone's copy: the one song this course is flown to, or null for the flight crate (music.js setHouse). */
+    record: arctic ? ARCTIC_RECORD : null,
     /* The hall the room was built at, in scene metres, for a room; null on
      * the field. src/share/orbit.js takes a room's thumbnail from its corner. */
     room: indoor ? { width: hall.width, depth: hall.depth, height: hall.height } : null,

@@ -1397,7 +1397,7 @@ export async function boot({ loading, bootStart, mapId }) {
      * does not contain, showing as the first flight track and silently
      * coerced back to rotation on the next read.
      */
-    if (st && st.context === 'flight' && ui.settings.musicTrack !== 'rotation') {
+    if (st && st.context === 'flight' && !audio.music.house && ui.settings.musicTrack !== 'rotation') {
       ui.settings.musicTrack = st.id;
       ui.persistSettings();
     }
@@ -1409,6 +1409,7 @@ export async function boot({ loading, bootStart, mapId }) {
    * predicate for that question; see its comment for why paused is a
    * flight. */
   ui.onScreenChange = () => {
+    audio.music.setHouse(view ? view.record : null);   // HOBIzone's copy: a course with its own song
     if (typeof audio.setMusicContext === 'function') {
       audio.setMusicContext(ui.flying() ? 'flight' : 'menu');
     }
@@ -8432,6 +8433,7 @@ export async function boot({ loading, bootStart, mapId }) {
   }
 
   function adoptLoadedView(keepPlace, stayMode, stayScreen) {
+    audio.music.setHouse(view.record);   // HOBIzone's copy: a course with its own song
     /* Which lap setting the launch card shows: see lapsForRun. */
     ui.racegowSeat = Boolean(view.racegow);
     /* A new view is a new set of solids, whether or not the place is kept. */
