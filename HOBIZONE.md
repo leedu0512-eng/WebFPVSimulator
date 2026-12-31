@@ -59,8 +59,10 @@ Arctic Madness / FAI World Cup Rakvere (Janno 31.12.2026), a five inch track in 
 - The hall wears the 3D map's colours (Janno 31.12.2026): navy turf, walls and roof, pale beams and lines. `NAVY` and
   `paintFloor` in `src/render/hobizone/arctic.js`. The gates are the map's too: slim white
   frames with a blue glow and Janno's number, the start gate orange (`dressArcticGate`), flags blue, black and white (`arcticSail`).
-- Its own songs (Janno 31.12.2026): `assets/music/arctic-madness.mp3` (made by him in Suno), then
-  `thought-i-knew-the-rules.mp3`, `ard-aint-nothin-like-ice-3.mp3`, `a-minute-a-day.mp3`, `champ-in-the-snow.mp3`, and round again, in place of the flight crate.
+- Its own songs (Janno 31.12.2026), the album A Minute A Day by RageQuit & L'Aditif, in the album's order, round and round, in
+  place of the flight crate: `assets/music/arctic-madness.mp3`, `ard-aint-nothin-like-ice-original.mp3`,
+  `ard-aint-nothin-like-ice-3.mp3` (the Stadium Remix), `thought-i-knew-the-rules-original.mp3`,
+  `thought-i-knew-the-rules.mp3` (the L'Aditif Remix), `champ-in-the-snow.mp3`, `a-minute-a-day.mp3`.
   `ARCTIC_RECORD` in `src/hobizone/arctic.js`, `record` on the view, `setHouse` in `src/render/music.js`. The menus and the
   Music track setting are as before.
 - The FAI banner on the back wall is the track chat's picture, `hobizone/arctic-madness/back-wall-banner.png`.

@@ -13,10 +13,12 @@ export const isArctic = (course) => Boolean(course && course.trackClass === 'ful
 /* Its own songs, Janno's (31.12.2026), one after the other in place of the flight crate: assets/music/<id>.mp3, mp3 only. */
 export const ARCTIC_RECORD = [
   { id: 'arctic-madness', name: 'Arctic Madness', ext: 'mp3' },
-  { id: 'thought-i-knew-the-rules', name: 'Thought I Knew The Rules', ext: 'mp3' },
-  { id: 'ard-aint-nothin-like-ice-3', name: 'Ard Ain\'t Nothin\' Like Ice', ext: 'mp3' },
-  { id: 'a-minute-a-day', name: 'A Minute A Day', ext: 'mp3' },
+  { id: 'ard-aint-nothin-like-ice-original', name: 'Ard Ain\'t Nothin\' Like Ice (Original)', ext: 'mp3' },
+  { id: 'ard-aint-nothin-like-ice-3', name: 'Ard Ain\'t Nothin\' Like Ice (Stadium Remix)', ext: 'mp3' },
+  { id: 'thought-i-knew-the-rules-original', name: 'Thought I Knew The Rules', ext: 'mp3' },
+  { id: 'thought-i-knew-the-rules', name: 'Thought I Knew The Rules (L\'Aditif Remix)', ext: 'mp3' },
   { id: 'champ-in-the-snow', name: 'Champ in the Snow', ext: 'mp3' },
+  { id: 'a-minute-a-day', name: 'A Minute A Day', ext: 'mp3' },
 ];
 
 /* The hall about the pitch's middle (50, 32), which is the scene's middle. Eaves are an estimate from photos. */
