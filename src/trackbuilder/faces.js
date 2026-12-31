@@ -51,6 +51,7 @@
  */
 
 import { KIND, trackClassOf } from './elements.js';
+import { ARCTIC_SERIES } from '../hobizone/arctic.js';
 import {
   elementById, kindOf, entryAnchor, elementNormal, startPadsOf, sequenceRefCount,
 } from './model.js';
@@ -67,6 +68,11 @@ const BESIDE_ALONG_N_M = 1.2;
 
 export function nearbyApertureTravel(doc, el) {
   if (!el || (el.type !== 'flag' && el.type !== 'cone')) {
+    return null;
+  }
+  /* HOBIzone's copy: Arctic Madness rounds the flags beside its gates across the gate's own way, so there the way past
+   * a flag is the line's (src/hobizone/arctic.js). */
+  if (doc.credit?.series === ARCTIC_SERIES) {
     return null;
   }
   let best = null;

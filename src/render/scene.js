@@ -41,6 +41,8 @@
 
 import { isHobizone, dressHobizoneRoom } from './hobizone/room.js';
 import { gearOf, cubeCentres, dressGear } from './hobizone/gear.js';
+import { isArctic, arcticNumber } from '../hobizone/arctic.js';
+import { buildArcticHall } from './hobizone/arctic.js';
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import {
@@ -3399,7 +3401,7 @@ function courseProps(course, height, scene, colliders, baker, kit, padDecks = []
           deck: startBlockDeck(s.dims.padSize),
         });
       }
-      if (course.trackClass !== 'micro') {
+      if (course.trackClass !== 'micro' && !isArctic(course)) {
         pilotsCorner(course, s, n, height, colliders, baker);
       }
     }
@@ -3682,6 +3684,8 @@ function coursePlacements(course) {
          * document by trackdoc rather than counted here, so the builder's
          * preview and the world deal the sponsors out the same way. */
         dress: structure.dress,
+        /* HOBIzone's copy: the piece's own name, which holds its number on Arctic Madness (hobizone/arctic.js). */
+        number: structure.name,
         /* HOBIzone's copy: the club's own ring, cube or hexagon in place of the stock frame (hobizone/gear.js). */
         gear: isHobizone(course) ? gearOf(structure.name) : null,
         flagSigns: structure.flagSigns,
@@ -5747,7 +5751,10 @@ export async function buildFieldScene(shell, onProgress, course = null, quality 
    * at 8 mm and the pitch sat on top of it at 20, so a RaceGOW room had a
    * mown lawn in it, correctly, from a rule about a different sport.
    */
-  if (pitch && !indoor) {
+  /* HOBIzone's copy: Arctic Madness stands in its own hall (./hobizone/arctic.js), so nothing of the paddock is built. */
+  const arctic = isArctic(course);
+  const noPaddock = indoor || arctic;
+  if (pitch && !noPaddock) {
     scene.add(pitchSurface(pitch, course, sponsorMarks));
   }
   const occluders = [];
@@ -5759,9 +5766,9 @@ export async function buildFieldScene(shell, onProgress, course = null, quality 
    * the frame, and two banks are draw calls a night race does not spend. The
    * first bank still draws its numbers from the world's rng, so the scenery
    * after it lands where it lands by day. */
-  if (!indoor && night) {
+  if (!noPaddock && night) {
     clouds(rng);
-  } else if (!indoor) {
+  } else if (!noPaddock) {
     noInkBaker.bake(clouds(rng));
     /* A second, larger bank from its OWN stream, 2026-10-07, for a sky
      * that reads as weather rather than as a few stickers. Never from the
@@ -5813,6 +5820,9 @@ export async function buildFieldScene(shell, onProgress, course = null, quality 
   const hobizoneHall = isHobizone(course);
   /* HOBIzone's copy: the hall's sloped jumps and quarter ramp as a height surface (room.js), asked by height below. */
   let hzSurface = null;
+  if (arctic) {
+    await buildArcticHall(scene, colliders, height(0, 0), renderer);
+  }
   const roomFrom = scene.children.length;
   if (indoor) {
     /*
@@ -6196,7 +6206,9 @@ export async function buildFieldScene(shell, onProgress, course = null, quality 
   const hzCubes = hobizoneHall ? cubeCentres(placements, MICRO_SCALE) : null;
   for (let i = 0; i < placements.length; i += 1) {
     const st = placements[i];
-    const flyOrder = st.plateIndex;
+    /* HOBIzone's copy: an Arctic Madness gate wears the number it has on Janno's map. */
+    const ownNumber = arctic ? arcticNumber(st.number) : null;
+    const flyOrder = ownNumber ?? st.plateIndex;
     /* Null for a virtual gate: a scoring square beside a flag has no vinyl
      * on it at all, and the slot it would have taken belongs to a structure
      * that actually prints something. */
@@ -6273,7 +6285,7 @@ export async function buildFieldScene(shell, onProgress, course = null, quality 
         if (!ap) {
           continue;
         }
-        const badge = openingBadge(station.flyOrder + 1);
+        const badge = openingBadge(ownNumber ?? station.flyOrder + 1);
         badge.position.set(made.badgeX ?? ((st.spec.openings ? ap.clearW : st.spec.clearW) * 0.5 + 0.22), ap.centreY, 0);
         g.add(badge);
       }
@@ -6899,7 +6911,7 @@ export async function buildFieldScene(shell, onProgress, course = null, quality 
 
   /* The treeline. A living room has no bush around it, so on a micro track
    * the loop simply does not run: no trees, no rocks, no occluders. */
-  for (let i = 0; indoor ? false : i < 420; i += 1) {
+  for (let i = 0; noPaddock ? false : i < 420; i += 1) {
     const u = rng();
     const along = rng();
     const outRoll = rng();
@@ -6952,7 +6964,7 @@ export async function buildFieldScene(shell, onProgress, course = null, quality 
    * room had a hundred and ten trees standing round it at 150 to 600 m,
    * unlit and faint, reading as outlines through the room's own dim light.
    * The front row above was gated and this one was not. */
-  for (let i = 0; indoor ? false : i < 110; i += 1) {
+  for (let i = 0; noPaddock ? false : i < 110; i += 1) {
     const a = rng() * Math.PI * 2;
     const rad = 150 + rng() * 450;
     const x = Math.cos(a) * rad;
@@ -6980,7 +6992,7 @@ export async function buildFieldScene(shell, onProgress, course = null, quality 
    * THE FENCE on the paddock boundary. Waist high chain link, which is what
    * both of the club's photographs show closing the ground off from the bush.
    */
-  if (!indoor) {
+  if (!noPaddock) {
     const postMat = celMaterial({ color: 0x9aa1a8, rim: 0.2 });
     const meshTex = chainLinkTexture();
     const meshMat = celMaterial({
@@ -7028,7 +7040,7 @@ export async function buildFieldScene(shell, onProgress, course = null, quality 
   const clubY = height(clubSite.x, clubSite.z);
   const clubDecks = [];
   let clubVerandahClear = 0;
-  if (!indoor) {
+  if (!noPaddock) {
     const clubMat = celMaterial({
       color: 0xffffff, rim: 0.2, cloudShadow: 0.3, key: 'clubhouse',
     });
@@ -7174,7 +7186,7 @@ export async function buildFieldScene(shell, onProgress, course = null, quality 
    * nothing and they are the difference between a green field and a
    * meadow, because they give the ground a second colour at a second
    * scale. */
-  if (!indoor) {
+  if (!noPaddock) {
     const N = 2600;
     const pos = new Float32Array(N * 4 * 3);
     const col = new Float32Array(N * 4 * 3);

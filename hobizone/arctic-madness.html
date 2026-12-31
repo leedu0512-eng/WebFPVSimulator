@@ -1,0 +1,34 @@
+<!doctype html>
+<!-- Arctic Madness / FAI World Cup Rakvere: the way into the track. Part of WebFPVSimulator (HOBIzone's copy), GNU GPL v3 or later: see LICENSE and /hobizone/SOURCE.html. -->
+<html lang="et" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Arctic Madness / FAI World Cup Rakvere | HOBIzone sim</title>
+<link rel="icon" href="/hobizone/icons/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/hobizone/course.css">
+<style>
+#plan { display: block; width: 100%; background: #1c1c1c; margin-bottom: 20px; }
+#plan path { fill: none; stroke: #ff6b00; stroke-width: .45; }
+#plan rect { fill: none; stroke: #777; stroke-width: .2; }
+#plan line { stroke: #fff; stroke-width: .7; }
+#plan circle { fill: #fff; }
+#plan text { fill: #fff; font: 800 2.6px 'Big Shoulders', sans-serif; text-anchor: middle; }
+.go { grid-template-columns: minmax(0, 320px); }
+</style>
+</head>
+<body>
+<header>
+  <a class="mark" href="/" aria-label="HOBIzone sim"><img src="/hobizone/img/logo-on-dark.svg" alt="HOBIzone"><span>SIM</span></a>
+  <div class="lang"><button type="button" data-lang="et">EST</button><button type="button" data-lang="en">ENG</button></div>
+</header>
+<main>
+  <h1>Arctic Madness / FAI World Cup Rakvere</h1>
+  <p id="intro"></p>
+  <svg id="plan" viewBox="15 -2 87 68" role="img"></svg>
+  <div class="go"><a id="fly" hidden></a></div>
+</main>
+<script type="module" src="/hobizone/arctic-madness.js"></script>
+</body>
+</html>
