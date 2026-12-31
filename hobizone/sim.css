@@ -216,5 +216,5 @@ body:has(.touch-fly-on) .hz-mark { display: none; }   /* the mark is a child of 
 .hz-plan-note { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 41; margin: 0; width: max-content; max-width: calc(100vw - 24px); box-sizing: border-box; padding: 6px 12px; background: rgba(0, 0, 0, .8); color: #fff; font: 500 14px/1.35 'Archivo', system-ui, sans-serif; text-align: center; pointer-events: none; }
 .hz-plan-note[hidden], .hz-plan-note.is-over:not(.is-paused) { display: none; }
 /* In flight under the take-off hint, clear of the sticks and the weight. */
-.hz-plan-note:not(.is-paused) { bottom: auto; top: 262px; }
+.hz-plan-note:not(.is-paused) { bottom: auto; top: max(262px, calc(22vh + 92px)); }
 body:has(.touch-fly-on) .hz-plan-note:not(.is-paused) { top: 142px; max-width: 320px; font-size: 13px; }

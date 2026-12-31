@@ -19,6 +19,9 @@ const X = (fx) => fx - 50;
 const Z = (fy) => 32 - fy;
 const PIXELS = 27;   // per metre of floor
 const BLUE = 0x153cc8;
+/* The colours of the track chat's 3D map (Janno 31.12.2026: the hall "more like the one in the 3d thing, a bit darker"):
+ * navy all round, pale lines. The floor stays a little lighter than the map's, so a pilot can read his height off it. */
+const NAVY = { wall: 0x22364f, band: 0x122033, roof: 0x131f30, steel: 0xa9bccf };
 
 const lambert = (color, o = {}) => new THREE.MeshLambertMaterial({ color, ...o });
 
@@ -63,15 +66,20 @@ function paintFloor(renderer, marks) {
   const [c, g] = canvas(Math.round(w * PIXELS), Math.round(d * PIXELS));
   const px = (fx) => (fx - VENUE.fx[0]) * PIXELS;
   const py = (fy) => (VENUE.fy[1] - fy) * PIXELS;
-  g.fillStyle = '#4c5a52';
+  g.fillStyle = '#34505f';
   g.fillRect(0, 0, c.width, c.height);
   for (let i = 0; i < 20; i += 1) {
-    g.fillStyle = i % 2 ? '#3f8a45' : '#38803f';
+    g.fillStyle = i % 2 ? '#233b55' : '#182c43';
     g.fillRect(px(i * 5), py(64), 5 * PIXELS + 1, 64 * PIXELS);
   }
-  g.fillStyle = 'rgba(10, 25, 40, 0.28)';
+  const glow = g.createRadialGradient(px(50), py(32), 10 * PIXELS, px(50), py(32), 58 * PIXELS);
+  glow.addColorStop(0, 'rgba(15, 82, 255, 0.13)');
+  glow.addColorStop(1, 'rgba(0, 0, 0, 0.25)');
+  g.fillStyle = glow;
+  g.fillRect(px(0), py(64), 100 * PIXELS, 64 * PIXELS);
+  g.fillStyle = 'rgba(5, 12, 22, 0.35)';
   g.fillRect(px(0), py(64), 16.5 * PIXELS, 64 * PIXELS);
-  g.strokeStyle = '#eef4ee';
+  g.strokeStyle = '#b9c9d8';
   g.lineWidth = 0.12 * PIXELS;
   const box = (x0, x1, y0, y1) => g.strokeRect(px(x0), py(y1), (x1 - x0) * PIXELS, (y1 - y0) * PIXELS);
   box(0, 100, 0, 64);
@@ -150,8 +158,8 @@ export async function buildArcticHall(scene, colliders, y0, renderer) {
   group.name = 'arctic-hall';
   group.position.y = y0;
   scene.add(group);
-  /* The hall has its lights on: the paddock's evening sun alone leaves it dark. */
-  group.add(new THREE.HemisphereLight(0xffffff, 0xb8c4bc, 1.5));
+  /* The hall's own light: the paddock's evening sun alone leaves the gates dark. */
+  group.add(new THREE.HemisphereLight(0xe6eeff, 0x8fa3c0, 1.3));
   const put = (geo, mat, x, y, z) => {
     const m = new THREE.Mesh(geo, mat);
     m.position.set(x, y, z);
@@ -181,8 +189,8 @@ export async function buildArcticHall(scene, colliders, y0, renderer) {
   floor.receiveShadow = true;
 
   /* The walls, solid a metre thick outwards and up past the ridge, with a darker band below for a horizon. */
-  const wall = lambert(0xc9d2da);
-  const band = lambert(0x2c4760);
+  const wall = lambert(NAVY.wall);
+  const band = lambert(NAVY.band);
   const T = 1;
   for (const [a, b] of [
     [[fx0 - T, fy0 - T], [fx1 + T, fy0]], [[fx0 - T, fy1], [fx1 + T, fy1 + T]],
@@ -194,7 +202,7 @@ export async function buildArcticHall(scene, colliders, y0, renderer) {
   }
   for (const s of [-1, 1]) {
     const gable = new THREE.Shape([new THREE.Vector2(-halfW, eaves), new THREE.Vector2(halfW, eaves), new THREE.Vector2(0, ridge)]);
-    put(new THREE.ShapeGeometry(gable), lambert(0xc9d2da, { side: THREE.DoubleSide }), s * halfL, 0, 0).rotation.y = Math.PI / 2;
+    put(new THREE.ShapeGeometry(gable), lambert(NAVY.wall, { side: THREE.DoubleSide }), s * halfL, 0, 0).rotation.y = Math.PI / 2;
   }
   /* The FAI banner on the long wall opposite the pilots, 36 x 7 m. The hand-over has it 0.15 m off the wall; here it
    * hangs on the hall's columns, which stand 0.4 m out, so they do not cut through it. */
@@ -206,8 +214,8 @@ export async function buildArcticHall(scene, colliders, y0, renderer) {
   /* The roof: two slopes, its solid parts in steps just above what is drawn. Nothing of it casts a shadow. */
   const rise = ridge - eaves;
   const slope = Math.hypot(halfW, rise);
-  const roof = new THREE.MeshBasicMaterial({ color: 0xb4c0ca, side: THREE.DoubleSide });
-  const steel = lambert(0x7d8b97);
+  const roof = new THREE.MeshBasicMaterial({ color: NAVY.roof, side: THREE.DoubleSide });
+  const steel = lambert(NAVY.steel);
   const lamp = new THREE.MeshBasicMaterial({ color: 0xffffff });
   const beams = [];
   const lamps = [];
@@ -219,8 +227,8 @@ export async function buildArcticHall(scene, colliders, y0, renderer) {
     const turn = new THREE.Matrix4().makeRotationX(tilt);
     for (let i = 0; i <= 14; i += 1) {
       const x = -halfL + 0.3 + ((halfL * 2 - 0.6) * i) / 14;
-      beams.push(M.clone().makeTranslation(x, (eaves + ridge) / 2 - 0.35, (s * halfW) / 2).multiply(turn).multiply(new THREE.Matrix4().makeScale(0.3, 0.6, slope)));
-      beams.push(M.clone().makeTranslation(x, eaves / 2, s * (halfW - 0.2)).multiply(new THREE.Matrix4().makeScale(0.3, eaves, 0.4)));
+      beams.push(M.clone().makeTranslation(x, (eaves + ridge) / 2 - 0.35, (s * halfW) / 2).multiply(turn).multiply(new THREE.Matrix4().makeScale(0.16, 0.3, slope)));
+      beams.push(M.clone().makeTranslation(x, eaves / 2, s * (halfW - 0.2)).multiply(new THREE.Matrix4().makeScale(0.16, eaves, 0.4)));
       if (i < 14) {
         for (const u of [0.25, 0.7]) {
           lamps.push(M.clone().makeTranslation(x + halfL / 14, eaves + rise * (1 - u) - 0.5, s * halfW * u).multiply(turn).multiply(new THREE.Matrix4().makeScale(2.4, 0.12, 0.7)));
