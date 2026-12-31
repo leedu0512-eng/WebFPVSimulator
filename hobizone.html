@@ -107,6 +107,7 @@ h1 { margin: 0; font: 900 clamp(48px, 9vw, 104px)/.88 'Big Shoulders Stencil', '
 .full p { margin: 0; color: var(--muted); max-width: 60ch; line-height: 1.45; }
 .full a { padding: 13px 20px; background: var(--panel-2); box-shadow: inset 0 0 0 1px #444; clip-path: var(--cut-s); text-decoration: none; font: 800 18px 'Big Shoulders', sans-serif; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
 .full a:hover { box-shadow: inset 0 0 0 2px var(--accent); }
+.full h2 { margin: 0 0 4px; font: 900 clamp(24px, 3.4vw, 32px)/1.05 'Big Shoulders', sans-serif; text-transform: uppercase; }
 .empty { color: var(--muted); }
 .name { display: grid; gap: 6px; max-width: 420px; }
 .name span { font: 800 15px 'Big Shoulders', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
@@ -164,6 +165,11 @@ footer a { color: var(--muted); }
     <div class="more" id="wMore"></div>
   </section>
   <p class="empty" id="none" hidden data-t="none"></p>
+  <!-- the race of 16.1.2027 (Janno 31.12.2026: "the sim should link to arctic madness page") -->
+  <section class="full">
+    <div><h2>Arctic Madness / FAI World Cup Rakvere</h2><p data-t="arcticText"></p></div>
+    <a href="/hobizone/arctic-madness.html" data-t="arcticLink"></a>
+  </section>
   <section class="board" id="board" hidden>
     <div class="board-head"><h3 data-t="boardTitle"></h3><span class="tabs" id="boardTabs"><button type="button" data-lv="pro">Pro</button><button type="button" data-lv="beginner" data-t="beginner"></button></span></div>
     <div class="board-cols">
@@ -203,6 +209,8 @@ footer a { color: var(--muted); }
       how1: 'Ühenda pult USB-ga ja lülita see joystick-režiimi enne lehe avamist, siis kalibreeri kangid seadetes. Sobib ka mängupult või klaviatuur: W ja S gaas, A ja D pööre, nooled parem kang.',
       how2: 'R viib tagasi stardijoonele, Escape peatab. Roheline värav alustab ringi.',
       earlierTitle: 'Varasemad rajad',
+      arcticText: 'Sellel rajal lennatakse 16. jaanuaril 2027 Rakvere jalgpallihallis.',
+      arcticLink: 'Ava rada →',
       fullText: 'Tahad lennata ka teisi radu ja maailmu? Täielik WebFPV simulaator on tasuta veebis.',
       fullLink: 'Ava täielik WebFPV →',
       credit: 'Põhineb simulaatoril',
@@ -233,6 +241,8 @@ footer a { color: var(--muted); }
       how1: 'Plug your radio in on USB and put it in joystick mode before opening the page, then calibrate the sticks in Settings. A gamepad or the keyboard works too: W and S throttle, A and D yaw, the arrows are the right stick.',
       how2: 'R takes you back to the start line, Escape pauses. The green gate starts your lap.',
       earlierTitle: 'Earlier tracks',
+      arcticText: 'The track for 16 January 2027 in the Rakvere football hall.',
+      arcticLink: 'Open the track →',
       fullText: 'Want other tracks and worlds too? The full WebFPV simulator is free on the web.',
       fullLink: 'Open the full WebFPV →',
       credit: 'Based on the simulator',

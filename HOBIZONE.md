@@ -48,7 +48,7 @@ newest first; `pro` / `beginner` are `#hz=` payloads.
 
 Arctic Madness / FAI World Cup Rakvere (Janno 31.12.2026), a five inch track in its own hall, public since he said so the same day:
 
-- `hobizone/arctic-madness.html` (+ `.js`): the way in, not linked from anywhere. The track and the logos on the turf are
+- `hobizone/arctic-madness.html` (+ `.js`): the way in, linked from the front page (`hobizone.html`). The track and the logos on the turf are
   `hobizone/arctic-madness/*.json`, written by `scripts/hz-arctic-build.mjs` from the hand-over's data. Gate sizes are written
   smaller by GATE_SCALE, so they stand at their real size. No track code, so nothing goes to the leaderboard.
 - `hobizone/arctic-madness/map.html`: the 3D map on that page, in an iframe. It is the track chat's own map, written by
@@ -60,7 +60,7 @@ Arctic Madness / FAI World Cup Rakvere (Janno 31.12.2026), a five inch track in 
   `paintFloor` in `src/render/hobizone/arctic.js`. The gates are the map's too: slim white
   frames with a blue glow and Janno's number, the start gate orange (`dressArcticGate`), flags blue, black and white (`arcticSail`).
 - Its own songs (Janno 31.12.2026): `assets/music/arctic-madness.mp3` (made by him in Suno), then
-  `thought-i-knew-the-rules.mp3`, `ard-aint-nothin-like-ice-3.mp3`, `a-minute-a-day.mp3`, and round again, in place of the flight crate.
+  `thought-i-knew-the-rules.mp3`, `ard-aint-nothin-like-ice-3.mp3`, `a-minute-a-day.mp3`, `champ-in-the-snow.mp3`, and round again, in place of the flight crate.
   `ARCTIC_RECORD` in `src/hobizone/arctic.js`, `record` on the view, `setHouse` in `src/render/music.js`. The menus and the
   Music track setting are as before.
 - The FAI banner on the back wall is the track chat's picture, `hobizone/arctic-madness/back-wall-banner.png`.

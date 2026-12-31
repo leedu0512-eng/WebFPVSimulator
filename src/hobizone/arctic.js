@@ -16,6 +16,7 @@ export const ARCTIC_RECORD = [
   { id: 'thought-i-knew-the-rules', name: 'Thought I Knew The Rules', ext: 'mp3' },
   { id: 'ard-aint-nothin-like-ice-3', name: 'Ard Ain\'t Nothin\' Like Ice', ext: 'mp3' },
   { id: 'a-minute-a-day', name: 'A Minute A Day', ext: 'mp3' },
+  { id: 'champ-in-the-snow', name: 'Champ in the Snow', ext: 'mp3' },
 ];
 
 /* The hall about the pitch's middle (50, 32), which is the scene's middle. Eaves are an estimate from photos. */
