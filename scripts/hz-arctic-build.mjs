@@ -107,5 +107,5 @@ const out = new URL('../hobizone/arctic-madness/', import.meta.url);
 writeFileSync(new URL('track.json', out), `${JSON.stringify({ name: src.name, draft: src.track_draft, lapM: src.lap.length_m, payload: await encodeTrack(doc), line })}\n`);
 const html = readFileSync(map, 'utf8');
 const mask = (n) => new RegExp(`const ${n}_MASK='([0-9a-z:.]+)'`).exec(html)[1];
-writeFileSync(new URL('marks.json', out), `${JSON.stringify({ vci: mask('VCI'), nordrc: mask('NORD'), hobizone: mask('HOBI') })}\n`);
+writeFileSync(new URL('marks.json', out), `${JSON.stringify({ vci: mask('VCI'), nordrc: mask('NORD'), hobizone: mask('HOBI'), mly: mask('MLY') })}\n`);
 console.log(`arctic: ${elements.length} pieces, ${scored.length} scored passes, ${ways} line points`);

@@ -1,6 +1,6 @@
 /*
  * The Rakvere football hall round the Arctic Madness track, in place of WebFPV's paddock: the walls, the roof, the
- * turf with its lines and the three logos, the pit and pilots' nets, the chairs, and the two pieces that are not
+ * turf with its lines and the logos, the pit and pilots' nets, the chairs, and the two pieces that are not
  * gates or flags (the cube's sides, the blue obstacle). Everything drawn as solid is solid.
  *
  * Positions are the hand-over's (metres, fx along the pitch, fy across it from the pilots' side) and become the
@@ -87,7 +87,8 @@ function paintFloor(renderer, marks) {
   g.arc(px(50), py(32), 9.15 * PIXELS, 0, Math.PI * 2);
   g.stroke();
   g.globalAlpha = 0.6;
-  for (const [m, fx, fy, wide] of [[marks.vci, 50, 32, 12.5], [marks.nordrc, 39, 18.5, 11], [marks.hobizone, 72, 58.5, 11.5]]) {
+  box(82.4, 87.4, 9.81, 14.81);   // the landing spot, 4 m to the right of flag 2
+  for (const [m, fx, fy, wide] of [[marks.vci, 50, 32, 12.5], [marks.nordrc, 39, 18.5, 11], [marks.hobizone, 72, 58.5, 11.5], [marks.mly, 29, 54, 11]]) {
     const logo = mark(m);
     const high = (wide * logo.height) / logo.width;
     g.drawImage(logo, px(fx - wide / 2), py(fy + high / 2), wide * PIXELS, high * PIXELS);
