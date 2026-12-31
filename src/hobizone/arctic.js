@@ -10,8 +10,11 @@ import { hzLang } from './i18n.js';
 export const ARCTIC_SERIES = 'Arctic Madness';
 export const isArctic = (course) => Boolean(course && course.trackClass === 'full' && course.series === ARCTIC_SERIES);
 
-/* Its own song, Janno's (31.12.2026), in place of the flight crate: assets/music/arctic-madness.mp3, mp3 only. */
-export const ARCTIC_RECORD = { id: 'arctic-madness', name: 'Arctic Madness', ext: 'mp3' };
+/* Its own songs, Janno's (31.12.2026), one after the other in place of the flight crate: assets/music/<id>.mp3, mp3 only. */
+export const ARCTIC_RECORD = [
+  { id: 'arctic-madness', name: 'Arctic Madness', ext: 'mp3' },
+  { id: 'thought-i-knew-the-rules', name: 'Thought I Knew The Rules', ext: 'mp3' },
+];
 
 /* The hall about the pitch's middle (50, 32), which is the scene's middle. Eaves are an estimate from photos. */
 export const VENUE = { fx: [-6.2, 106.2], fy: [-5.1, 69.1], eaves: 11, ridge: 20 };

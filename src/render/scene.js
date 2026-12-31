@@ -7697,7 +7697,7 @@ export async function buildFieldScene(shell, onProgress, course = null, quality 
      * The built in field has no document, so it is full sized.
      */
     trackClass: (course && course.trackClass) || 'full',
-    /* HOBIzone's copy: the one song this course is flown to, or null for the flight crate (music.js setHouse). */
+    /* HOBIzone's copy: the songs this course is flown to, or null for the flight crate (music.js setHouse). */
     record: arctic ? ARCTIC_RECORD : null,
     /* The hall the room was built at, in scene metres, for a room; null on
      * the field. src/share/orbit.js takes a room's thumbnail from its corner. */
