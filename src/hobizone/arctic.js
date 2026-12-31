@@ -14,7 +14,7 @@ export const isArctic = (course) => Boolean(course && course.trackClass === 'ful
 export const ARCTIC_RECORD = [
   { id: 'arctic-madness', name: 'Arctic Madness', ext: 'mp3' },
   { id: 'thought-i-knew-the-rules', name: 'Thought I Knew The Rules', ext: 'mp3' },
-  { id: 'ard-aint-nothin-like-ice', name: 'Ard Ain\'t Nothin\' Like Ice', ext: 'mp3' },
+  { id: 'ard-aint-nothin-like-ice-2', name: 'Ard Ain\'t Nothin\' Like Ice', ext: 'mp3' },
 ];
 
 /* The hall about the pitch's middle (50, 32), which is the scene's middle. Eaves are an estimate from photos. */

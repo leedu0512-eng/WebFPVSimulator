@@ -60,7 +60,7 @@ Arctic Madness / FAI World Cup Rakvere (Janno 31.12.2026), a five inch track in 
   `paintFloor` in `src/render/hobizone/arctic.js`. The gates are the map's too: slim white
   frames with a blue glow and Janno's number, the start gate orange (`dressArcticGate`), flags blue, black and white (`arcticSail`).
 - Its own songs (Janno 31.12.2026): `assets/music/arctic-madness.mp3` (made by him in Suno), then
-  `thought-i-knew-the-rules.mp3`, `ard-aint-nothin-like-ice.mp3`, and round again, in place of the flight crate.
+  `thought-i-knew-the-rules.mp3`, `ard-aint-nothin-like-ice-2.mp3`, and round again, in place of the flight crate.
   `ARCTIC_RECORD` in `src/hobizone/arctic.js`, `record` on the view, `setHouse` in `src/render/music.js`. The menus and the
   Music track setting are as before.
 - The FAI banner on the back wall is the track chat's picture, `hobizone/arctic-madness/back-wall-banner.png`.
