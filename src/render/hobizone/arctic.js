@@ -147,6 +147,125 @@ function boxes(list) {
   return g;
 }
 
+/* What the gates are made of, once for the course: the map's white frame and blue glow, the start gate's orange. */
+let GEAR = null;
+/* noInk (scene.js makeBaker): the ink line would eat a 10 cm white bar from 20 m away. */
+function plain(options) {
+  const m = new THREE.MeshBasicMaterial(options);
+  m.userData.noInk = true;
+  return m;
+}
+function gear(renderer) {
+  if (!GEAR) {
+    const light = (color, opacity) => plain({ color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false });
+    const [c, g] = canvas(1024, 192);
+    g.fillStyle = '#f26a00';
+    g.fillRect(0, 0, 1024, 192);
+    g.fillStyle = '#ffffff';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.font = '700 104px Archivo, Arial, sans-serif';
+    g.fillText('START · FINISH', 512, 102, 960);
+    GEAR = {
+      white: plain({ color: 0xffffff }),
+      whiteGlow: light(0x2f6bff, 0.34),
+      orange: plain({ color: 0xff7a1a }),
+      orangeGlow: light(0xff6a00, 0.45),
+      board: plain({ map: texture(c, renderer) }),
+      discs: new Map(),
+    };
+  }
+  return GEAR;
+}
+
+/* Janno's number, white in a dark disc with a white ring, as on the map. */
+function disc(n, renderer) {
+  const { discs } = gear(renderer);
+  if (!discs.has(n)) {
+    const [c, g] = canvas(128, 128);
+    g.beginPath();
+    g.arc(64, 64, 58, 0, Math.PI * 2);
+    g.fillStyle = '#0a1520';
+    g.fill();
+    g.lineWidth = 9;
+    g.strokeStyle = '#ffffff';
+    g.stroke();
+    g.fillStyle = '#ffffff';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.font = '700 66px Archivo, Arial, sans-serif';
+    g.fillText(String(n), 64, 69);
+    discs.set(n, plain({ map: texture(c, renderer), alphaTest: 0.5 }));
+  }
+  return discs.get(n);
+}
+
+/* A stock gate (scene.js obstacle()) in the map's look: the openings, the lit target and the scoring stay as built,
+ * the tubes, sleeves and header go, and so do their colliders. What stands instead is solid as drawn. */
+export function dressArcticGate(made, number, isStart, renderer) {
+  const g = made.group;
+  const live = new Set(made.animate);
+  for (const c of [...g.children]) {
+    if (!live.has(c)) {
+      g.remove(c);
+    }
+  }
+  const m = gear(renderer);
+  const [solid, glow] = isStart ? [m.orange, m.orangeGlow] : [m.white, m.whiteGlow];
+  const T = 0.1;
+  const HALO = 0.26;
+  made.colliders.length = 0;
+  const bar = (w, h, x, y) => {
+    for (const [grow, mat] of [[0, solid], [HALO, glow]]) {
+      const b = new THREE.Mesh(new THREE.BoxGeometry(w + grow, h + grow, T + grow), mat);
+      b.position.set(x, y, 0);
+      g.add(b);
+    }
+    const r = Math.min(w, h) / 2;
+    const [dx, dy] = w > h ? [w / 2 - r, 0] : [0, h / 2 - r];
+    made.colliders.push({ kind: 'gate', ax: x - dx, ay: y - dy, az: 0, bx: x + dx, by: y + dy, bz: 0, r });
+  };
+  const holes = made.apertures;
+  const last = holes[holes.length - 1];
+  const wide = last.clearW + 2 * T;
+  const top = last.sillH + last.clearH + T;
+  for (const s of [-1, 1]) {
+    bar(T, top, s * (last.clearW + T) / 2, top / 2);
+  }
+  holes.forEach((hole, k) => {
+    const y = hole.sillH + hole.clearH;
+    if (k === holes.length - 1) {
+      bar(wide, T, 0, y + T / 2);
+    } else {
+      const gap = holes[k + 1].sillH - y;   // the tube between two openings, as thick as the room for it
+      bar(wide, gap, 0, y + gap / 2);
+    }
+  });
+  const [w, h, face] = isStart ? [2.4, 0.45, m.board] : [0.5, 0.5, disc(number, renderer)];
+  const y = top + h / 2 + 0.03;
+  for (const s of [0, 1]) {   // one each way, so it reads from both sides
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), face);
+    p.position.set(0, y, s ? -0.012 : 0.012);
+    p.rotation.y = s * Math.PI;
+    g.add(p);
+  }
+  const r = h / 2;
+  made.colliders.push({ kind: 'obstacle', ax: r - w / 2, ay: y, az: 0, bx: w / 2 - r, by: y, bz: 0, r });
+  made.top = y + r;
+}
+
+/* The flags' cloth: blue, black and white. The far edge (u 0.5, flagSailGeometry) is pale, so the black shows in the dark. */
+export function arcticSail(renderer) {
+  const [c, g] = canvas(256, 256);
+  ['#1d7fe6', '#0b0f14', '#f4fbff'].forEach((colour, i) => {
+    g.fillStyle = colour;
+    g.fillRect(0, (i * 256) / 3, 256, 256 / 3 + 1);
+  });
+  g.fillStyle = '#c5d5dc';
+  g.fillRect(122, 0, 12, 256);
+  return texture(c, renderer);
+}
+
 export async function buildArcticHall(scene, colliders, y0, renderer) {
   const marks = await fetch('/hobizone/arctic-madness/marks.json').then((r) => {
     if (!r.ok) {
@@ -288,8 +407,8 @@ export async function buildArcticHall(scene, colliders, y0, renderer) {
   /* 11, the cube: 2 m, open on top and towards the pit, the other three sides closed. */
   const c0 = [80.12, 50.11];
   const c1 = [82.12, 52.11];
-  const cloth = lambert(BLUE);
-  const pipe = lambert(0xf4f6f8);
+  const cloth = new THREE.MeshBasicMaterial({ color: 0x3f6fe0, transparent: true, opacity: 0.45, depthWrite: false });
+  const pipe = gear(renderer).white;
   const p = 0.04;
   block([c1[0], c0[1], 0], [c1[0] + p, c1[1], 2], cloth).castShadow = true;
   block([c0[0], c0[1] - p, 0], [c1[0], c0[1], 2], cloth).castShadow = true;

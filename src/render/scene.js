@@ -42,7 +42,7 @@
 import { isHobizone, dressHobizoneRoom } from './hobizone/room.js';
 import { gearOf, cubeCentres, dressGear } from './hobizone/gear.js';
 import { isArctic, arcticNumber, ARCTIC_RECORD } from '../hobizone/arctic.js';
-import { buildArcticHall } from './hobizone/arctic.js';
+import { buildArcticHall, dressArcticGate, arcticSail } from './hobizone/arctic.js';
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import {
@@ -6179,6 +6179,10 @@ export async function buildFieldScene(shell, onProgress, course = null, quality 
     sponsorMarks,
   );
 
+  if (arctic) {   // HOBIzone's copy: Arctic Madness flags wear the 3D map's blue, black and white
+    kit.sails = [sailMaterial(arcticSail(renderer), 'arctic-sail')];
+  }
+
   /*
    * Flags and cones have to exist before their scoring stations, because
    * the next-flag glow is parented onto the marker the pilot can see.
@@ -6235,6 +6239,9 @@ export async function buildFieldScene(shell, onProgress, course = null, quality 
     if (st.gear && hzCubes) {
       dressGear(st, made, MICRO_SCALE, hzCubes);
     }
+    if (arctic && !st.virtual && !st.spec.unbuilt) {
+      dressArcticGate(made, flyOrder, st.isStart, renderer);
+    }
     const y = height(st.x, st.z) + st.baseY;
     const yaw = st.yaw;
     const p = { x: st.x, z: st.z };
@@ -6274,7 +6281,7 @@ export async function buildFieldScene(shell, onProgress, course = null, quality 
      * already off there for the same reason, so this is the last of it.
      */
     const scored = micro ? [] : st.stations.filter((s) => s.apertureIndex != null);
-    if (scored.length > 1) {
+    if (scored.length > 1 && !arctic) {
       /* One number per hole that is a gate, so a spiral reads 4 then 5 then
        * 6 instead of one plate on a three hole frame. Matches the OSD. */
       for (const station of scored) {
