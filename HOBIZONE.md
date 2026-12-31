@@ -51,6 +51,8 @@ Arctic Madness / FAI World Cup Rakvere (Janno 31.12.2026), a five inch track in 
 - `hobizone/arctic-madness.html` (+ `.js`): the way in, not linked from anywhere. The track and the logos on the turf are
   `hobizone/arctic-madness/*.json`, written by `scripts/hz-arctic-build.mjs` from the hand-over's data. Gate sizes are written
   smaller by GATE_SCALE, so they stand at their real size. No track code, so nothing goes to the leaderboard.
+- `hobizone/arctic-madness/map.html`: the 3D map on that page, in an iframe. It is the track chat's own map, written by
+  `node scripts/hz-arctic-map.mjs <map-source.html>`: our fonts and three.js r128, Estonian and English, no guide panel.
 - `src/render/hobizone/arctic.js`: the hall, the nets, the cube's sides and the blue obstacle, in place of the paddock for a course
   whose `credit.series` is `Arctic Madness` (`src/hobizone/arctic.js`). Hooks: `arctic` and `noPaddock` in `src/render/scene.js`
   (gates wear Janno's own numbers there too), one test in `nearbyApertureTravel` (`src/trackbuilder/faces.js`).

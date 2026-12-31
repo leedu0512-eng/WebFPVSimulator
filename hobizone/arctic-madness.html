@@ -9,12 +9,8 @@
 <link rel="icon" href="/hobizone/icons/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/hobizone/course.css">
 <style>
-#plan { display: block; width: 100%; background: #1c1c1c; margin-bottom: 20px; }
-#plan path { fill: none; stroke: #ff6b00; stroke-width: .45; }
-#plan rect { fill: none; stroke: #777; stroke-width: .2; }
-#plan line { stroke: #fff; stroke-width: .7; }
-#plan circle { fill: #fff; }
-#plan text { fill: #fff; font: 800 2.6px 'Big Shoulders', sans-serif; text-anchor: middle; }
+#map { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; background: #0a1520; margin-bottom: 20px; }
+@media (max-width: 600px) { #map { aspect-ratio: 4 / 3; } }
 .go { grid-template-columns: minmax(0, 320px); }
 </style>
 </head>
@@ -26,7 +22,7 @@
 <main>
   <h1>Arctic Madness / FAI World Cup Rakvere</h1>
   <p id="intro"></p>
-  <svg id="plan" viewBox="15 -2 87 68" role="img"></svg>
+  <iframe id="map"></iframe>
   <div class="go"><a id="fly" hidden></a></div>
 </main>
 <script type="module" src="/hobizone/arctic-madness.js"></script>

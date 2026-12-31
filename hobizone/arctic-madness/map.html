@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<!-- Written by scripts/hz-arctic-map.mjs from the Arctic Madness track chat's 3D map. Part of WebFPVSimulator (HOBIzone's copy), GNU GPL v3 or later: see LICENSE and /hobizone/SOURCE.html. three.js r128: MIT. -->
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arctic Madness 3D track map</title>
+<style>
+@font-face{font-family:'Archivo';font-weight:100 900;font-display:swap;src:url(/hobizone/fonts/archivo-latin-standard-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:'Archivo';font-weight:100 900;font-display:swap;src:url(/hobizone/fonts/archivo-latin-ext-standard-normal.woff2) format('woff2');unicode-range:U+0100-02FF}
+/* Layout: full-bleed 3D hall with a quiet navy guide on the left. Colours and type follow the Arctic Madness race page on edrl.ee. Single theme by choice. */
+:root{--night:#0a1520;--deep:#142030;--ice:#ffffff;--mist:#c5d5dc;--dim:#8fa3b4;--line:rgba(255,255,255,.1);--blue:#153cc8;--bright:#0f52ff;--low:#0f52ff;--mid:#6f97ff;--high:#ffffff;
+--display:"Archivo","Arial Narrow",Arial,sans-serif;--body:"Archivo",-apple-system,"Segoe UI",Roboto,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--night);color:var(--ice);font:400 15px/1.4 var(--body);overflow:hidden}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--mist);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#stage{position:fixed;inset:0;background:radial-gradient(120% 90% at 60% 0%,#1d2e44 0%,var(--deep) 45%,var(--night) 100%)}
+#stage canvas{display:block;width:100%;height:100%;touch-action:pan-y}
+#nogl{position:absolute;inset:0;display:none;place-items:center;padding:24px;text-align:center;color:var(--mist)}
+</style>
+<div id="stage"><div id="nogl">This map needs WebGL, which this browser has switched off. Open it in a current Chrome, Safari, Edge or Firefox.</div></div>
+
+<style>
+#sheet{position:fixed;left:16px;top:16px;bottom:16px;width:316px;display:flex;flex-direction:column;background:rgba(11,20,34,.82);border:1px solid var(--line);border-radius:6px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);overflow:hidden}
+#sheet header{padding:18px 18px 0}
+.eyebrow{font:800 11px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--mist)}
+h1{font:700 39px/.88 var(--display);letter-spacing:-.01em;text-transform:uppercase;margin:9px 0 16px;text-wrap:balance}
+.facts{display:grid;grid-template-columns:repeat(3,auto);gap:4px 14px;margin:0 -18px;padding:12px 18px 13px;background:var(--blue)}
+.facts dt{font:800 9.5px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.8)}
+.facts dd{margin:0;font:700 17px/1.05 var(--display);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.facts div{display:flex;flex-direction:column;gap:5px}
+#list{list-style:none;margin:0;padding:6px 8px;overflow-y:auto;flex:1;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}
+#list button{display:grid;grid-template-columns:30px 1fr;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:4px;padding:8px 10px;cursor:pointer;align-items:start}
+#list button:hover{background:rgba(255,255,255,.06)}
+#list .n{font:700 17px/1.25 var(--display);letter-spacing:-.01em;color:var(--dim);font-variant-numeric:tabular-nums}
+#list .what{font-weight:700}
+#list .how{color:var(--mist);font-size:14px}
+#list li.on button{background:var(--blue)}
+#list li.on .n{color:#fff}
+#list li.on .how{color:rgba(255,255,255,.85)}
+#sheet footer{padding:12px 18px 14px;border-top:1px solid var(--line);color:var(--dim);font-size:13px}
+#toggle{position:absolute;right:12px;top:12px;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:4px;padding:5px 9px;cursor:pointer;font:600 10px/1.2 var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--mist)}
+#toggle:hover{color:var(--ice)}
+[hidden]{display:none!important}
+#sheet.shut{bottom:auto}
+#sheet.shut #list,#sheet.shut #kit,#sheet.shut .tabs,#sheet.shut footer,#sheet.shut .facts{display:none}
+#sheet.shut header{padding-bottom:16px}
+#sheet.shut h1{margin-bottom:0}
+.tabs{display:flex;gap:4px;padding:10px 10px 2px}
+.tabs button{flex:1;background:none;border:0;border-radius:4px;padding:9px 8px;cursor:pointer;color:var(--mist);font:600 11px/1 var(--display);letter-spacing:.06em;text-transform:uppercase}
+.tabs button:hover{color:var(--ice)}
+.tabs button[aria-selected="true"]{background:rgba(255,255,255,.12);color:var(--ice)}
+#kit{list-style:none;margin:0;padding:6px 8px;overflow-y:auto;flex:1}
+#kit li{display:grid;grid-template-columns:52px 1fr;gap:10px;padding:10px;align-items:start;border-bottom:1px solid var(--line)}
+#kit li:last-child{border-bottom:0}
+#kit .q{font:700 26px/1 var(--display);letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:var(--ice)}
+#kit .q small{font:600 12px/1 var(--body);color:var(--mist);margin-left:2px}
+#kit .what{font-weight:700}
+#kit .how{color:var(--mist);font-size:14px}
+#kit li.sum{background:var(--blue);border-radius:4px;border-bottom:0;margin:6px 0}
+#kit li.sum .how,#kit li.sum .q small{color:rgba(255,255,255,.85)}
+#kit li.idea .q{color:var(--dim)}
+@media (max-width:760px){
+ #sheet{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:46%;}
+ #sheet header{padding:12px 14px 0}
+ h1{font-size:26px;margin:7px 0 12px}
+ .facts{margin:0 -14px;padding:10px 14px 11px}
+ #sheet.shut{bottom:8px}
+ #sheet.shut header{padding-bottom:12px}
+ #sheet.shut h1{font-size:21px;padding-right:96px}
+ #toggle{right:10px;top:10px}
+}
+</style>
+<aside id="sheet" hidden aria-label="Track sheet">
+ <button id="toggle" type="button" aria-expanded="true" aria-controls="list kit">Hide</button>
+ <header>
+  <div class="eyebrow">FAI World Cup Rakvere</div>
+  <h1>Arctic Madness</h1>
+  <dl class="facts">
+   <div><dt>lap, flown line</dt><dd id="lapLen">–</dd></div>
+   <div><dt>elements</dt><dd>16</dd></div>
+   <div><dt>pitch</dt><dd>100 × 64 m</dd></div>
+  </dl>
+ </header>
+ <div class="tabs" role="tablist" aria-label="Track guide">
+  <button type="button" role="tab" id="tabLap" aria-selected="true" aria-controls="list">Flying order</button>
+  <button type="button" role="tab" id="tabKit" aria-selected="false" aria-controls="kit">Kit list</button>
+ </div>
+ <ol id="list" role="tabpanel" aria-labelledby="tabLap"></ol>
+ <ul id="kit" role="tabpanel" aria-labelledby="tabKit" hidden></ul>
+ <footer>Track draft 3. Lap gates 1.8 m, start gate 2 m, cube 2 m, flags 5 m. The hall is about 112 × 74 m, from the building outline; its eaves height, which end the service building is on and where the doors are still need confirming. Track scale and flying heights are assumed.</footer>
+</aside>
+
+<style>
+#views{position:fixed;right:16px;top:16px;display:flex;gap:4px;background:rgba(11,20,34,.82);border:1px solid var(--line);border-radius:6px;padding:5px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#views button{background:none;border:0;border-radius:4px;padding:9px 12px;cursor:pointer;color:var(--mist);font:600 11px/1 var(--display);letter-spacing:.06em;text-transform:uppercase}
+#views button:hover{color:var(--ice)}
+#views button[aria-pressed="true"]{background:var(--blue);color:var(--ice)}
+#views .sep{width:1px;background:var(--line);margin:4px 2px}
+#views #play,#views #play[aria-pressed="true"]{background:rgba(255,255,255,.08);color:var(--ice)}
+#legend{position:fixed;right:16px;bottom:16px;background:rgba(11,20,34,.82);border:1px solid var(--line);border-radius:6px;padding:12px 14px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);width:228px}
+#legend .bar{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--low) 0%,var(--mid) 30%,#c9d8ff 65%,var(--high) 100%);margin:8px 0 5px}
+#legend .ticks{display:flex;justify-content:space-between;font-size:12px;color:var(--mist);font-variant-numeric:tabular-nums}
+#legend p{margin:8px 0 0;font-size:13px;color:var(--mist)}
+@media (max-width:760px){#legend{display:none}#views{right:8px;top:8px}}
+</style>
+<nav id="views" aria-label="Camera">
+ <button type="button" data-view="orbit" aria-pressed="true">Orbit</button>
+ <button type="button" data-view="fpv" aria-pressed="false">FPV</button>
+ <button type="button" data-view="top" aria-pressed="false">Top</button>
+ <span class="sep" aria-hidden="true"></span>
+ <button type="button" id="play" aria-pressed="true">Pause</button>
+</nav>
+<div id="legend">
+ <div class="eyebrow">Flying height</div>
+ <div class="bar"></div>
+ <div class="ticks"><span>1 m</span><span>2 m</span><span>3.3 m</span><span>4.6 m</span></div>
+</div>
+
+<script src="/hobizone/track/assets/vendor/three.min.js"></script>
+<script src="/hobizone/track/assets/vendor/three-orbitcontrols.js"></script>
+<script>
+const EN=new URLSearchParams(location.search).get('lang')==='en';
+const W=EN?{orbit:'Orbit',fpv:'Onboard',top:'Top',play:'Play',pause:'Pause',height:'Flying height',pilots:'PILOTS',pit:'PIT · SPECTATORS',nogl:'This map needs WebGL, which this browser has switched off.'}
+ :{orbit:'3D',fpv:'Droonilt',top:'Ülalt',play:'Käivita',pause:'Paus',height:'Lennukõrgus',pilots:'PILOODID',pit:'BOKSID · PEALTVAATAJAD',nogl:'Kaardi nägemiseks on vaja WebGL-i, aga selles brauseris on see välja lülitatud.'};
+document.documentElement.lang=EN?'en':'et';
+document.querySelectorAll('#views [data-view]').forEach(b=>{b.textContent=W[b.dataset.view];});
+document.querySelector('#legend .eyebrow').textContent=W.height;document.getElementById('nogl').textContent=W.nogl;
+function start(){
+'use strict';
+const stage=document.getElementById('stage');
+let renderer;
+try{ renderer=new THREE.WebGLRenderer({antialias:true,alpha:true}); }catch(e){ document.getElementById('nogl').style.display='grid'; return; }
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.outputEncoding=THREE.sRGBEncoding;
+stage.appendChild(renderer.domElement);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Track data. Sketch pixels (x right, y down) plus flying height in metres. ---------- */
+const S=0.068, CX=432.35, CY=448.5;              // metres per sketch pixel; CX puts the start pad's front edge on the pitch centre line
+const X=x=>(x-CX)*S, Z=y=>(y-CY)*S;
+const LAP=[[172,755,1.05],[190,757,0.9],[226,760,1.05],[300,766,1.3],[360,776,1.7],[408,782.6,1.9],[430,783,1.85],[475,783,1.65],[560,783,1.2],[625,782.5,0.95],[662,782,0.9],[746,785,1.5],[816,786,1.6],[861,763,1.6],[878,741,1.6],[868,718,1.6],[816,708,1.5],[756,703,1.6],[736,691,1.8],[726,671,2.2],[728,650,2.45],[747,640,2.8],[775,642,2.8],[810,648,2.8],[845,649,2.9],[873,639,3],[889,616,3.1],[887,592,3.2],[872,581,3.2],[850,580,3.2],[833,580,3],[821,582,2.2],[823,584,1.3],[835,583,0.95],[850,582,0.9],[866,584,0.9],[876,596,0.95],[874,616,1],[860,630,1],[835,636,1],[800,635,0.95],[770,633,0.9],[747,633,0.9],[722,629,1.05],[700,619,1.2],[661,591,1.6],[616,541,1.65],[586,500,1.65],[558,440,1.6],[553,395,1.5],[563,366,1.2],[585,355,1.05],[608,358,0.9],[623,368,0.9],[631,383,0.9],[637,400,1.8],[649,411,3.05],[663,406,4.2],[670,386,4.55],[674,368,3.8],[683,360,2.6],[689,368,1.8],[692,383,0.9],[694,398,0.9],[701,435,1.2],[726,465,1.6],[786,481,1.6],[833,484,1.6],[856,472,1.6],[863,447,1.5],[851,425,1.2],[829,412,1.05],[808,395,1.05],[795,370,0.9],[790,343,0.9],[792,322,1.2],[806,310,1.7],[828,312,2],[846,326,2.3],[849,346,2.55],[840,362,2.8],[824,368,2.95],[811,360,3],[807,343,2.95],[807,325,2.7],[813,302,2.3],[832,283,2],[866,260,1.9],[940,232,2.1],[968,205,2.6],[971,165,3.3],[956,130,4.05],[926,119,4.55],[905,127,4.55],[897,146,3.6],[896,162,2.2],[888,170,1.2],[876,172,1],[850,172,1.1],[766,200,1.2],[686,219,1.5],[605,220,1.5],[578,195,1.5],[572,130,1.6],[566,85,1.6],[546,55,1.6],[516,49,1.6],[491,60,1.6],[466,110,1.6],[458,150,1.6],[453,200,1.6],[441,240,1.5],[416,271,1.3],[382,288,1.1],[350,292,0.9],[315,292,0.9],[296,290,1.1],[280,288,1.5],[273,294,2],[278,299,2.4],[293,301,2.65],[315,300,2.7],[340,298,2.7],[362,306,2.7],[374,332,2.7],[379,366,2.7],[378,400,2.7],[366,440,2.7],[336,470,2.7],[290,489,2.7],[245,497,2.7],[200,497,2.7],[178,499,2.5],[164,512,2.2],[168,531,1.9],[190,543,1.6],[218,541,1.3],[240,527,1.1],[240,508,0.95],[222,501,0.9],[200,500,0.9],[177,501,1.05],[125,521,1.5],[95,566,1.6],[82,621,1.6],[88,686,1.6],[115,731,1.5],[145,748,1.05]];
+// Gates: centre x,y in the sketch, the axis the drone flies along, opening width in metres.
+const GW=1.8; // every lap gate is a 1.8 m square; the start gate is 2 m
+const SMOOTH=220; // how many relaxation passes the racing line gets
+const GATES=[{x:662,y:782.6,fly:'x',w:2,timing:true},{x:747,y:634,fly:'x',w:GW},{x:850,y:581,fly:'x',w:GW},{x:631,y:383,fly:'z',w:GW},{x:691,y:383,fly:'z',w:GW},{x:792,y:343,fly:'z',w:GW},{x:315,y:295,fly:'x',w:GW,stack:2},{x:200,y:499,fly:'x',w:GW,stack:2},{x:190,y:758,fly:'x',w:GW}];
+const FLAGS=[[850,738],[747,668],[850,612],[595,383],[840,452],[831,343],[935,200],[633,200],[528,83]];
+const PAD={x:425,y:782.6,w:5,n:6}; // start pad: 5 m wide, six quads side by side
+const HURDLE={x:408,y:782.6,w:5,h:1,d:.3};
+const LAND={x:X(850)+4+2.5,z:Z(738),s:5}; // landing spot: a 5 m square marked on the turf, its near edge 4 m to the right of flag 2
+const LOGO={w:12.5,h:12.5*217/320}; // sponsor mark painted in the centre circle, metres
+// The VCI mark as it is on the race page, stored as run lengths of a 320 x 217 one-bit mask (off, on, off, ...; base 36).
+const VCI_MASK='320x217:7l.1b.7l.1b.7l.1b.7l.1b.7l.1b.7l.1b.7l.1b.7l.1b.7l.1b.7l.1b.7l.1b.7l.1b.7l.1b.7l.1b.7l.1b.7l.1b.7l.1b.7l.1b.7l.1b.7l.1b.7l.1b.7l.1b.7l.1b.7l.1b.7l.1b.7l.1b.7l.1b.7l.1.29a.h.3h.39.e.1t.3f.3a.e.1u.3c.3c.e.1v.3a.3d.e.1w.38.3e.e.1x.36.3f.e.1x.36.3f.e.1z.33.3g.e.20.30.3i.e.21.2y.3j.e.22.2w.3k.e.23.2u.3l.e.23.2u.3l.e.25.2r.3m.e.26.2p.3n.e.27.2m.3p.e.28.2k.3q.e.29.2i.3r.e.2a.2g.3s.e.2a.2g.3s.e.2c.2d.3t.e.2d.2a.3v.e.2e.28.3w.e.2f.26.3x.e.2g.24.3y.e.2g.24.3y.e.2i.21.3z.e.2j.1z.40.e.2k.1w.42.e.2l.1u.43.e.2m.1s.44.e.2m.1r.45.e.2m.1r.45.e.2n.1p.46.e.2n.1n.48.e.2n.1m.49.e.2n.1l.4a.e.2n.1k.4b.e.2n.1j.4c.e.2n.1j.4c.e.2n.1i.4d.e.2n.1g.4f.e.2n.1f.4g.e.2n.1e.4h.e.2n.1d.4i.e.2n.1d.4i.e.2n.1c.4j.e.2n.1a.1v.34.2n.19.1u.36.2n.18.1u.37.2n.17.1u.38.2n.16.1u.39.2n.16.1u.39.2n.15.1u.3a.2n.13.1v.3b.2n.12.1u.3d.2n.11.1u.3e.2n.10.1u.3f.2n.10.1u.3f.2n.z.1u.3g.2n.x.1v.3h.2n.w.1u.3j.2n.v.1u.3k.2n.u.1u.3l.2n.t.1u.3m.2n.t.1u.3m.2n.s.1u.3n.2n.q.1v.3o.2n.p.1u.3q.2n.o.1u.3r.2n.n.1u.e.3.3b.2n.m.1u.e.5.3a.2n.m.1u.e.5.3a.2n.k.1v.e.7.39.2n.j.1u.f.9.38.2n.i.1u.e.c.37.2n.h.1u.e.e.36.2n.g.1u.e.h.34.2n.g.1u.e.h.34.2n.f.1u.e.j.33.2m.e.1v.e.l.32.2l.e.1u.f.n.31.2k.e.1u.e.q.30.2j.e.1u.e.s.2z.2i.e.1u.e.v.2x.2i.e.1u.e.v.2x.2g.e.1v.e.x.2w.2f.e.1u.f.z.2v.2e.e.1u.e.12.2u.2d.e.1u.e.14.2t.2c.e.1u.e.17.2r.2c.e.1u.e.17.2r.2a.f.1u.e.19.2q.29.e.1v.e.1b.2p.28.e.1u.f.68.e.1u.e.69.e.1u.e.69.e.1u.e.6a.e.1u.e.68.f.1u.e.68.e.1u.f.68.e.1u.e.69.e.1u.e.69.e.1u.g.68.e.1u.g.66.f.1u.j.63.e.1v.l.61.e.1u.o.5z.e.1u.q.5x.e.1u.s.5v.e.1u.v.5t.e.1u.v.5r.f.1u.x.5p.e.1u.10.5n.e.1u.12.5l.e.1u.14.5j.e.1u.16.5g.f.1u.19.5e.f.1u.19.5d.e.1v.1b.5b.e.1u.1e.53.1.5.e.1u.1g.52.1.4.e.1u.1i.51.1.3.e.1u.1l.4z.1.3.e.1u.1l.51.f.1u.1n.4y.f.1u.1q.4x.e.1u.1s.4w.d.1u.1u.4v.c.1u.1w.4u.b.1u.1z.4s.b.1u.1z.4s.9.1v.21.4r.8.1u.24.4q.7.1u.26.4p.6.1u.28.4o.5.1u.2b.4m.5.1u.2b.4m.4.1u.2d.4l.2.1u.2g.4k.1.1u.2i.4j.5he.1.2m.1.l.1.g.1.1q.2.p.3.f.1.25.1.2m.1.l.1.g.1.1q.2.p.3.f.1.b.4.7.2.8.3.7.2.a.3.i.7.e.4.e.2.7.3.m.4.9.4.5.4.9.4.6.2.d.7.a.3.7.3.c.3.b.c.9.2.c.7.c.4.5.3.2.3.5.4.8.3.7.2.a.2.i.3.1.5.d.4.e.3.6.3.m.2.b.4.5.3.a.4.6.2.c.4.1.4.a.2.6.4.c.3.c.2.1.4.1.3.9.2.b.3.3.3.b.4.5.3.2.3.5.3.9.3.7.2.a.2.g.4.5.2.d.4.e.4.5.3.m.2.b.5.4.3.a.5.5.2.b.3.5.2.a.2.6.3.b.5.f.3.e.2.a.3.5.4.9.5.4.3.3.3.4.3.9.3.7.2.a.2.g.3.7.1.c.2.1.3.d.4.5.3.m.2.b.6.3.3.a.6.4.2.b.2.6.2.b.2.5.3.b.3.1.2.e.3.e.2.a.2.7.3.9.6.3.3.3.3.3.4.9.3.7.2.a.2.g.3.k.2.1.3.d.2.1.3.3.3.m.2.b.2.2.2.3.3.a.3.1.2.4.2.b.2.6.4.9.2.5.3.b.3.1.2.e.3.e.2.a.2.7.3.9.2.2.2.3.3.3.3.3.4.9.3.7.2.a.2.g.3.k.2.1.3.d.2.1.3.3.3.m.2.b.2.2.2.3.3.a.3.1.2.4.2.b.2.6.4.9.2.5.3.b.3.1.2.e.3.e.2.a.2.7.3.9.2.2.2.3.3.3.3.3.3.a.3.7.2.a.2.g.3.j.2.4.2.c.2.1.3.3.3.m.2.b.2.3.2.2.3.a.3.2.2.3.2.b.2.6.4.9.2.4.2.c.3.2.2.e.3.e.2.a.2.7.3.9.2.3.2.2.3.5.2.2.3.a.3.7.2.a.2.g.3.j.2.4.2.c.2.2.3.2.3.m.2.b.2.3.2.2.3.a.3.2.2.3.2.b.2.6.4.a.3.2.2.c.3.3.2.d.3.e.2.a.2.7.3.9.2.3.3.1.3.5.2.2.3.a.3.7.2.a.2.g.3.j.2.4.2.c.2.2.4.1.3.m.2.b.2.4.2.1.3.a.3.3.3.1.2.b.2.6.4.a.3.2.2.c.1.5.2.d.3.e.2.a.2.7.3.9.2.4.2.1.3.5.2.1.2.c.3.7.2.a.2.g.3.h.4.1.6.b.2.4.2.1.3.m.2.b.2.5.2.2.1.a.3.3.4.1.1.b.2.6.4.a.3.1.2.c.9.d.3.e.2.a.2.7.3.9.2.4.3.2.1.6.4.c.3.7.2.a.2.g.3.6.2.9.b.b.2.5.5.m.2.b.2.5.5.a.3.4.5.b.2.6.2.d.5.c.b.b.3.e.2.a.2.7.3.9.2.5.5.6.4.d.3.5.3.a.2.g.4.5.2.9.3.6.2.b.2.5.5.m.2.b.2.6.4.a.3.6.3.b.3.5.2.d.5.b.3.6.3.b.3.e.2.a.3.5.4.9.2.6.4.6.4.d.3.5.3.a.2.g.4.5.2.9.3.6.2.b.2.5.5.m.2.b.2.6.4.a.3.6.3.b.3.5.2.d.5.b.3.6.3.b.3.e.2.a.3.5.4.9.2.6.4.6.3.e.a.b.a.a.9.8.3.8.2.a.2.6.4.m.2.b.2.6.4.a.3.6.3.c.9.d.4.c.2.8.3.a.3.e.2.b.9.b.2.6.4.7.2.g.7.c.a.b.7.9.3.8.2.a.2.7.3.m.4.9.2.7.3.a.3.7.2.d.7.g.2.c.2.8.3.a.3.e.2.c.7.c.2.7.3.1';
+const NORD_MASK='400x59:4h.d.5p.c.2o.h.g.g.i.r.j.z.j.v.n.z.u.p.2h.i.e.h.g.w.g.12.f.11.i.12.o.u.2f.i.e.h.e.z.f.14.d.13.f.15.k.w.2f.j.d.h.c.12.e.16.b.15.d.16.h.y.2e.k.d.h.b.14.d.17.a.16.c.17.f.z.2e.l.b.i.a.16.b.18.a.17.b.18.d.z.2f.m.a.h.9.19.a.19.8.19.a.19.a.11.2f.m.a.h.9.1a.9.1a.7.19.a.19.9.12.t.r.v.m.a.h.8.1b.9.1a.7.19.9.1a.9.12.r.u.u.n.9.h.8.1b.9.1a.7.1a.8.1a.8.13.q.v.t.o.9.h.7.1c.9.1a.7.1a.8.1a.8.13.q.v.t.p.8.h.7.1c.8.1b.7.1a.8.1b.7.12.q.w.t.p.7.h.7.o.3.m.8.1b.6.1b.8.1a.8.q.3.9.q.w.t.p.7.h.7.k.a.j.8.i.9.k.6.j.8.k.8.i.9.j.8.j.19.w.t.q.6.h.7.j.c.i.8.i.a.j.6.i.a.j.8.i.a.i.7.j.1b.v.t.q.6.h.7.i.d.i.8.i.b.i.6.i.b.i.7.i.b.i.7.i.1d.t.u.r.5.h.6.j.d.i.8.i.b.i.6.i.b.i.7.i.b.i.7.h.31.r.5.h.6.j.d.i.8.i.b.i.6.i.b.i.7.i.b.i.7.h.30.t.4.h.6.i.e.i.7.j.b.i.6.i.b.i.7.i.b.i.6.i.30.t.3.h.7.i.e.i.7.i.b.i.6.j.b.i.7.i.b.i.6.i.30.t.3.h.7.i.e.i.7.i.b.i.6.i.c.h.8.i.b.i.6.i.30.u.2.h.6.j.e.i.7.i.b.i.6.i.c.h.8.h.b.i.7.h.31.v.1.h.6.i.f.h.8.i.a.j.6.i.c.h.7.i.b.i.6.i.31.1d.6.i.e.i.8.i.a.i.7.i.c.h.7.i.a.j.6.i.30.1e.6.i.e.i.7.j.8.k.7.i.c.h.7.i.8.l.6.i.s.1e.u.1d.7.i.e.i.7.1b.6.j.c.h.7.1a.7.i.r.1g.t.1d.7.i.e.i.7.1b.6.i.d.h.7.1a.7.i.q.1i.s.1d.6.j.e.i.7.1a.7.i.c.i.7.1a.7.i.p.1j.s.1d.6.i.f.i.7.1a.7.i.c.h.8.19.7.i.q.1j.s.1d.6.i.f.i.7.19.8.i.c.h.7.1a.7.i.q.1i.t.h.1.v.6.i.e.i.8.19.8.i.c.h.7.19.8.i.q.1i.s.i.1.v.6.i.e.i.8.18.9.i.c.h.7.19.8.i.r.1g.t.i.2.t.7.i.e.i.7.18.a.i.c.h.7.18.9.i.s.1e.u.h.3.t.7.i.e.i.7.17.a.i.c.i.7.17.a.i.30.h.4.s.7.i.e.i.7.16.b.i.c.i.7.16.b.i.30.h.4.s.6.j.e.i.7.14.d.i.c.i.7.15.c.i.30.h.5.r.6.i.e.i.8.14.d.i.c.i.6.16.c.h.30.i.5.r.6.i.e.i.8.i.4.i.d.i.c.i.6.j.5.i.b.i.30.i.5.q.7.i.e.i.7.i.6.i.c.i.b.j.6.i.6.i.b.i.30.h.6.q.7.i.e.i.7.i.6.i.c.h.c.i.7.i.7.h.b.i.30.h.6.q.7.i.d.j.7.i.6.i.c.h.c.i.7.i.7.h.b.i.30.h.7.p.7.i.d.i.8.i.7.h.c.h.b.j.7.h.8.h.b.j.1l.k.u.h.7.p.7.j.c.i.8.i.7.i.b.h.a.k.7.h.8.h.b.k.1j.m.t.h.8.o.7.k.a.j.8.i.7.i.b.i.6.m.7.i.8.h.b.l.1i.m.s.i.8.o.7.1d.8.i.7.i.b.1a.7.i.9.h.a.13.z.n.s.i.8.n.8.1c.8.i.8.i.b.1a.7.i.9.h.b.12.z.n.s.h.a.m.8.1c.8.i.8.j.9.1a.8.i.9.h.b.12.z.n.s.h.a.m.8.1b.9.i.9.i.9.1a.8.i.9.h.b.11.10.m.t.h.b.l.8.1b.9.i.9.i.9.19.9.h.a.i.a.11.11.l.t.h.b.l.9.1a.9.i.9.i.9.19.9.h.a.i.a.11.12.i.v.h.b.l.9.1a.9.i.9.j.8.18.9.i.a.i.b.10.2e.i.c.j.b.17.a.j.a.i.8.16.b.i.a.i.c.z.2e.h.e.i.c.15.b.i.b.i.7.16.c.i.a.j.c.y.2e.h.e.i.d.13.c.i.b.i.7.14.e.i.a.j.d.w.2f.h.e.i.e.10.e.i.b.j.6.12.g.i.b.i.d.w.2f.h.f.h.g.w.g.i.b.j.6.z.j.h.c.i.f.u.2g.f.h.f.k.p.l.g.d.h.8.s.p.h.d.h.i.q.4m.5.5w.5.l';
+const HOBI_MASK='300x48:54.2.y.2.r.2.c.2.13.n.a.h.b.t.6.14.5.n.2.8.3.8.6.8.5.5.5.7.3.3.3.3.2.3.4.7.8.7.3.3.6.3.3.3.3.7.6.m.a.h.a.v.5.15.5.m.2.8.2.9.6.9.4.5.4.9.2.3.3.3.2.3.3.8.7.8.3.3.6.3.3.3.3.8.6.k.b.h.8.y.6.14.5.k.2.4.2.3.2.3.3.3.6.3.2.4.4.5.4.3.2.4.2.3.2.5.1.3.2.4.3.2.6.3.3.3.3.2.7.3.2.3.3.3.2.3.8.j.b.h.7.11.5.15.4.j.2.4.2.3.2.3.c.3.2.4.3.6.4.3.8.3.2.9.2.4.b.3.8.3.6.4.2.3.3.3.2.3.9.i.b.h.4.15.5.15.4.i.2.8.3.3.c.8.3.3.2.2.3.3.9.3.2.9.2.4.1.4.6.3.8.3.6.4.2.3.3.8.9.h.b.h.3.19.2.18.2.i.2.7.3.3.3.3.7.7.4.7.3.3.3.3.2.3.3.3.1.4.3.3.3.3.6.3.2.4.2.3.6.3.2.4.2.4.1.4.9.h.b.h.3.19.2.18.2.i.2.3.1.4.2.3.3.3.7.2.1.4.3.8.3.3.2.4.2.3.3.2.2.4.3.3.3.3.6.3.2.4.2.3.6.3.2.4.2.4.1.4.9.h.b.h.3.19.2.18.2.i.2.3.1.4.3.7.7.3.2.3.2.a.2.8.2.4.2.3.2.4.3.8.7.8.3.7.2.8.3.9.9.h.b.h.2.1a.2.18.2.h.2.3.2.4.3.7.7.3.2.3.2.3.4.3.3.7.2.4.2.3.2.4.3.8.7.7.4.7.2.7.4.8.a.h.b.g.3.19.3.17.3.h.3x.i.b.g.3.19.3.17.3.h.3x.h.b.h.2.1a.2.17.3.i.2.u.a.j.4.f.9.d.2.s.9.h.b.h.2.e.e.i.2.c.f.g.3.i.1.v.8.m.3.g.8.d.1.t.8.i.b.h.2.f.d.i.2.e.d.g.3.i.1.v.6.q.3.e.8.c.2.s.9.i.a.i.2.g.c.i.2.f.c.g.2.j.1.v.5.r.3.f.7.c.2.s.9.19.3.h.a.i.3.g.b.g.2.i.2.u.4.v.3.d.7.c.1.t.9.19.3.h.a.i.3.g.a.h.2.i.2.u.3.x.2.d.7.b.2.t.9.19.2.i.a.i.2.h.a.h.2.h.3.u.2.y.2.e.5.c.2.t.9.18.3.h.b.h.3.h.a.g.3.h.2.v.1.z.1.g.4.c.2.s.9.19.3.h.b.h.3.g.a.h.3.h.2.v.1.z.1.g.4.c.2.s.9.19.2.i.b.h.2.16.4.i.2.v.1.y.2.g.3.d.1.t.9.19.2.i.a.i.2.16.4.i.2.u.2.a.b.d.1.h.3.d.1.s.a.19.2.i.a.i.2.13.7.i.e.h.3.c.9.d.1.i.2.c.2.c.q.19.2.i.a.i.2.12.7.j.e.g.4.d.8.c.2.i.2.c.2.c.q.18.3.h.b.h.3.14.5.i.e.g.4.e.8.c.2.j.1.c.1.s.b.18.3.h.b.h.3.15.4.i.c.g.6.e.8.c.2.j.1.b.2.s.a.19.2.i.b.h.2.c.f.g.3.h.c.g.7.d.8.d.2.v.2.s.a.18.3.i.b.h.2.d.e.g.3.h.b.g.8.d.8.d.1.w.2.s.9.19.3.i.a.h.3.f.b.h.3.h.a.g.9.d.8.d.1.w.2.s.9.19.2.j.a.h.2.h.a.h.2.i.8.h.a.c.8.d.2.w.1.s.a.19.2.j.9.i.2.h.a.h.2.i.7.h.b.c.8.d.1.x.1.s.a.e.e.h.2.i.a.i.2.g.b.h.2.i.6.h.b.d.8.d.1.w.2.r.b.e.d.i.2.i.a.i.2.g.b.h.2.i.5.h.c.d.8.d.1.w.2.r.b.g.b.h.3.h.b.h.3.g.b.g.3.h.5.g.d.e.8.d.1.w.1.s.b.g.b.h.3.h.b.h.3.g.a.h.3.h.4.h.d.e.8.d.1.c.1.i.2.d.p.h.b.h.2.1a.2.18.2.h.4.g.f.d.8.d.2.b.2.i.2.c.q.h.b.h.2.1a.2.17.3.h.3.h.f.d.8.d.1.c.2.i.2.c.p.i.b.h.2.19.3.17.3.h.2.v.2.d.7.e.1.c.3.h.2.t.8.i.a.i.1.1a.3.17.2.i.2.v.2.x.2.c.3.h.2.t.8.h.b.h.2.1a.2.18.2.i.2.v.2.x.2.c.4.g.1.t.9.h.b.h.2.1a.2.18.2.i.1.w.1.y.2.c.4.f.2.t.9.h.a.i.4.16.4.16.4.i.1.w.1.y.2.b.6.e.2.t.9.g.b.h.7.12.6.13.7.h.1.w.3.v.3.c.7.d.1.u.9.g.b.h.7.11.7.12.8.h.1.w.4.u.3.c.7.d.1.u.8.h.b.h.9.x.8.11.9.i.1.w.5.q.6.c.7.d.1.u.8.h.b.h.a.u.a.10.a.h.2.w.6.o.6.d.7.d.1.t.9.h.b.h.c.q.c.y.c.h.2.v.9.k.8.c.9.b.2.t.9';
+const MLY_MASK='400x195:d0.1.b3.1.b2.2.b2.2.b1.2.b1.3.b1.3.b0.4.b0.4.az.5.ay.5.az.5.ay.6.ay.6.ax.7.aw.8.aw.7.aw.8.aw.8.av.9.au.a.au.a.at.a.au.a.at.b.as.c.as.c.ar.c.as.c.ar.d.ar.d.aq.e.ap.f.ap.e.ap.f.ap.f.ao.g.an.h.an.h.am.h.an.h.am.i.al.j.2l.2.7y.j.2h.4.7z.k.2c.7.81.j.29.a.81.k.25.c.82.l.21.e.84.l.1x.g.85.m.1t.j.86.l.1q.l.87.m.1m.n.88.n.1i.p.8a.n.1e.s.8a.o.1a.u.8c.o.16.w.8d.o.13.z.8d.p.z.11.8f.p.v.13.8g.q.r.15.8i.q.n.18.8i.p.l.1a.8j.m.l.1c.8l.h.m.1e.8m.e.m.1h.8n.b.l.1j.8q.a.h.1l.8t.8.e.1o.8v.7.a.1q.8x.7.5.1t.90.6.4.1s.93.4.5.1r.95.3.5.1p.97.3.4.1o.9a.2.4.1m.9d.1.4.1l.90.3.f.1k.8x.a.d.1i.8v.g.b.1h.8r.n.9.1f.3z.2.4r.r.5.1f.2k.h.5.h.9.c.5.j.5.f.3d.t.3.1f.2k.h.5.h.7.f.4.j.5.f.3c.w.1.1e.2l.h.5.h.6.g.4.j.5.f.3b.2c.2l.h.5.h.5.h.4.j.5.f.3a.2d.2l.5.h.5.h.5.9.2.c.5.h.5.3e.2d.2m.5.h.5.h.5.n.5.h.5.3d.2e.2m.5.h.5.h.4.o.5.h.5.3c.2f.2m.5.h.5.g.5.o.5.h.5.3b.2f.2n.5.h.5.h.4.o.5.h.5.3a.2g.2n.5.h.5.h.5.n.5.h.5.3a.2f.2o.5.h.5.h.6.m.5.h.5.3f.2a.2o.5.h.5.h.9.j.5.h.5.3g.29.2o.g.6.g.7.b.g.5.h.5.3i.26.2p.g.6.g.8.c.e.5.h.5.3j.25.2p.g.6.g.a.c.c.5.h.5.3k.23.2q.g.6.g.c.a.c.5.h.5.3l.22.2q.5.h.5.q.8.b.5.h.5.3n.20.2q.5.h.5.s.6.b.5.h.5.3p.1x.2r.5.h.5.t.6.a.5.h.5.3r.1v.2r.5.h.5.u.5.a.5.h.5.3u.1s.2r.5.h.5.u.5.a.5.h.5.3w.1p.2s.5.h.5.u.5.a.5.h.5.3y.1n.2s.5.h.5.u.5.a.5.h.5.3z.1l.2t.5.h.5.t.5.b.5.h.5.40.1k.2t.h.5.h.5.5.6.6.b.5.h.5.41.1j.2t.h.5.h.5.h.b.5.c.f.3x.1j.2s.h.5.h.5.g.c.5.c.f.3y.1i.2s.h.5.h.5.f.d.5.c.f.3z.1i.2s.g.5.h.8.a.f.5.c.f.40.1i.9n.1i.9n.1h.9o.1h.9o.1h.9o.1h.9o.1h.9n.1h.9o.1h.9o.1h.9o.1h.9o.1g.9p.1g.2g.4.b.5.2.5.a.5.2.e.9.h.5.5.h.5.h.h.4.4.b.4.3.4.b.4.2.5.a.5.18.1g.2f.5.a.5.2.5.a.5.2.f.8.h.5.5.h.5.h.h.4.5.a.4.3.5.a.4.2.5.a.5.19.1g.2e.5.9.6.2.5.a.5.2.g.7.h.5.5.h.5.h.h.4.6.9.4.3.6.9.4.2.5.a.5.1a.1f.2e.6.8.6.2.5.a.5.2.h.6.h.5.5.h.5.h.h.4.6.9.4.3.6.9.4.2.5.a.5.1d.1d.2d.6.8.6.2.5.a.5.2.5.6.7.5.5.h.5.h.5.h.5.g.7.8.4.3.7.8.4.2.5.a.5.1i.19.2c.6.7.7.2.5.a.5.2.5.8.5.5.5.h.5.h.5.h.5.g.7.8.4.3.7.8.4.2.5.a.5.1m.16.2b.7.6.7.2.5.a.5.2.5.8.5.5.5.h.5.h.5.h.5.g.8.7.4.3.8.7.4.2.5.a.5.1q.14.29.7.6.7.2.5.a.5.2.5.9.5.4.5.h.5.h.5.h.5.g.9.6.4.3.9.6.4.2.5.a.5.1u.12.27.7.5.8.2.5.a.5.2.5.9.5.4.5.h.5.h.5.h.5.g.4.1.4.6.4.3.4.1.4.6.4.2.5.a.5.1y.10.25.8.4.8.2.5.a.5.2.5.9.5.4.5.h.5.h.5.h.5.g.4.2.4.5.4.3.4.1.5.5.4.2.5.a.5.22.y.23.8.3.4.1.4.2.5.a.5.2.5.9.5.4.5.h.5.h.5.h.5.g.4.2.4.5.4.3.4.2.4.5.4.2.5.a.5.27.v.21.4.1.3.3.4.1.4.2.5.a.5.2.5.9.5.4.5.h.5.h.5.h.5.g.4.3.4.4.4.3.4.3.4.4.4.2.5.a.5.2b.s.20.4.1.4.2.3.2.4.2.5.a.5.2.5.9.5.4.g.6.5.h.5.h.g.5.4.3.5.3.4.3.4.3.5.3.4.2.5.a.5.2f.q.1y.4.2.3.1.4.2.4.2.5.a.5.2.5.9.5.4.g.6.5.h.5.h.g.5.4.4.4.3.4.3.4.4.4.3.4.2.5.a.5.2h.q.1w.4.2.8.2.4.2.5.a.5.2.5.9.5.4.g.6.5.h.5.h.g.5.4.5.4.2.4.3.4.5.4.2.4.2.5.a.5.2k.p.1u.4.2.7.3.4.2.5.a.5.2.5.9.5.4.g.6.5.h.5.h.g.5.4.5.4.2.4.3.4.5.4.2.4.2.5.a.5.2n.o.1s.4.3.6.3.4.2.5.a.5.2.5.9.5.4.5.h.5.h.5.h.5.g.4.6.4.1.4.3.4.6.4.1.4.2.5.a.5.2q.n.1q.4.3.5.4.4.2.5.a.5.2.5.9.5.4.5.h.5.h.5.h.5.g.4.6.9.3.4.6.9.2.5.a.5.2s.m.1p.4.4.4.4.4.2.5.a.5.2.5.9.5.4.5.h.5.h.5.h.5.g.4.7.8.3.4.7.8.2.5.a.5.2v.l.1n.4.c.4.2.5.a.5.2.5.9.5.4.5.h.5.h.5.h.5.g.4.8.7.3.4.8.7.2.5.a.5.2y.k.1l.4.c.4.2.5.a.4.3.5.9.5.4.5.h.5.h.5.h.5.g.4.8.7.3.4.8.7.2.5.a.5.2j.2.f.k.1j.4.c.4.2.5.9.5.3.5.8.5.5.5.h.5.h.5.h.5.g.4.9.6.3.4.9.6.3.4.a.5.2k.4.f.j.1h.4.c.4.2.5.9.5.3.5.8.5.5.5.h.5.h.5.h.5.g.4.9.6.3.4.9.6.3.5.9.5.2l.6.f.i.1f.4.c.4.2.6.7.6.3.5.6.7.5.5.h.5.h.5.h.5.g.4.a.5.3.4.a.5.3.5.8.5.2m.8.g.h.1d.4.c.4.3.7.3.7.4.h.6.h.5.h.5.h.5.h.4.4.b.4.3.4.b.4.3.8.3.7.2n.a.f.g.1c.4.c.4.3.h.4.g.7.h.5.h.5.h.5.h.4.4.b.4.3.4.b.4.4.g.2p.c.f.f.1a.4.c.4.4.f.5.f.8.h.5.h.5.h.5.h.4.4.b.4.3.4.b.4.5.f.2p.f.f.e.18.4.c.4.5.d.6.e.9.h.5.h.5.h.5.h.4.4.b.4.3.4.b.4.6.c.2s.g.f.e.16.3.d.3.9.7.a.6.h.g.6.f.7.f.7.g.4.3.c.4.3.3.c.3.9.8.2v.g.h.d.9v.g.j.c.9t.g.l.b.15.3.6.2.8d.f.o.a.12.5.4.4.8d.f.q.9.10.5.3.5.8e.e.t.8.y.5.4.4.8e.e.v.8.x.3.5.4.8f.e.x.7.9n.d.10.6.9l.d.12.5.9l.d.14.4.9k.c.17.3.k.4.b.4.3.4.b.4.5.g.4.4.b.4.4.9.c.4.b.4.9.8.4x.b.19.3.i.5.a.5.2.5.a.4.4.h.4.5.a.4.3.e.8.4.b.4.6.f.4t.c.1b.2.g.5.a.5.2.5.a.4.4.h.4.5.a.4.3.g.6.4.b.4.5.g.4u.b.1t.5.a.5.2.5.a.4.4.h.4.6.9.4.3.h.5.4.b.4.4.g.4w.a.1t.5.a.5.2.5.a.4.4.h.4.7.8.4.3.5.2.a.5.4.b.4.4.6.5.5.4x.9.1t.5.a.5.2.5.a.4.4.5.g.7.8.4.3.5.7.6.4.4.b.4.4.5.58.a.1s.5.a.5.2.5.a.4.4.5.g.8.7.4.3.5.8.5.4.4.b.4.3.5.5a.9.1s.5.a.5.2.5.a.4.4.5.g.8.7.4.3.5.8.5.4.4.b.4.3.5.5b.8.1s.5.a.5.2.5.a.4.4.5.g.4.1.4.6.4.3.5.9.5.3.4.b.4.3.5.5c.8.1r.5.a.5.2.5.a.4.4.5.g.4.1.5.5.4.3.5.9.5.3.4.b.4.3.5.5c.8.1r.5.a.5.2.5.a.4.4.5.g.4.2.4.5.4.3.5.9.5.3.4.b.4.4.5.5c.7.1r.5.a.5.2.5.a.4.4.5.g.4.3.4.4.4.3.5.9.5.3.4.b.4.4.7.5b.7.1q.5.a.5.2.5.a.4.4.f.6.4.3.4.4.4.3.5.9.5.3.4.b.4.4.a.58.7.1q.5.a.5.2.j.4.g.5.4.4.4.3.4.3.5.9.5.3.4.b.4.5.c.56.6.1q.5.a.5.2.j.4.g.5.4.4.5.2.4.3.5.9.5.3.4.b.4.7.c.55.6.1p.5.a.5.2.j.4.g.5.4.5.4.2.4.3.5.9.5.3.4.b.4.8.c.55.5.1p.5.a.5.2.j.4.g.5.4.6.4.1.4.3.5.9.5.3.4.b.4.b.a.54.5.1p.5.a.5.2.5.a.4.4.5.g.4.6.4.1.4.3.5.9.5.3.4.b.4.e.7.55.5.1o.5.a.5.2.5.a.4.4.5.g.4.7.8.3.5.9.5.3.4.b.4.g.5.56.4.1o.5.a.5.2.5.a.4.4.5.g.4.7.8.3.5.9.5.3.4.b.4.g.5.57.3.1o.5.a.5.2.5.a.4.4.5.g.4.8.7.3.5.9.5.3.4.a.5.h.5.56.4.1n.5.a.4.3.5.a.4.4.5.g.4.9.6.3.5.9.4.4.5.9.5.h.5.57.3.1n.5.9.5.3.5.a.4.4.5.g.4.9.6.3.5.8.5.4.5.9.5.h.4.59.2.1n.5.9.5.3.5.a.4.4.5.g.4.a.5.3.5.7.6.4.5.9.5.g.5.59.3.1n.5.7.6.3.5.a.4.4.5.g.4.a.5.3.5.6.6.5.6.7.6.4.2.9.6.5a.2.1n.h.4.5.a.4.4.h.4.4.b.4.3.h.6.h.5.h.5b.1.1o.g.4.5.a.4.4.h.4.4.b.4.3.g.7.g.6.g.71.f.5.5.a.4.4.h.4.4.b.4.3.f.9.f.5.g.74.b.7.5.a.4.4.h.4.4.b.4.3.d.d.b.8.e.78.5.2x.5.g.5.ze';
+// Hall: outer size from the building outline on OpenStreetMap, ridge height from the sports register; the eaves height is an estimate from photos.
+const HALL={l:112.4,w:74.2,eave:11,ridge:20};
+// Service building on the end wall behind the pit and spectator zone, same outline source. Corners as x,z in metres.
+const ANNEX=[[-56.2,17.8],[-61.2,17.8],[-61.2,23.3],[-72.2,23.3],[-72.2,-15],[-65.7,-15],[-65.7,-37],[-59.1,-37],[-59.1,-20.1],[-56.2,-20.1]];
+const ZONE={x0:-50,x1:-33.5}; // pit and spectators: the left penalty box depth (16.5 m), across the full pitch width // filled obstacle right behind the start blocks, flown over
+const CUBE={x0:875.3,x1:904.7,y0:152.8,y1:182.2,h:2}; // 2 x 2 x 2 m
+// The 16 elements in flying order: label position (sketch x,y, label height), key point on the line, text.
+const ELS=[
+[1,662,785,5.2,[662,782,0.9],'Start gate','Straight through. Start, finish and timing.'],
+[2,850,738,6.2,[878,741,1.6],'Flag','Left hairpin.'],
+[3,738,676,6.2,[747,640,2.8],'Flag and gate','Round the flag, then over the gate.'],
+[4,850,590,5.6,[850,580,3.2],'Flag and gate','Round the flag, over the gate, split-S back through it, round the flag again.'],
+[5,747,634,6.9,[747,633,1.2],'Gate','Through the gate you flew over at 3.'],
+[6,663,567,4.2,[661,591,1.6],'Open diagonal','No flag here. The long diagonal from 5 to 7.'],
+[7,612,383,5.4,[631,383,1.2],'Flag and gate','Round the flag, through the gate, power loop back over.'],
+[8,700,383,7.4,[692,383,1.2],'Gate','Enter from the same side after the power loop.'],
+[9,840,452,6.2,[863,447,1.5],'Flag','Left hairpin.'],
+[10,800,343,6.6,[790,343,1.2],'Gate and flag','Through the gate, round the flag, over the gate.'],
+[11,890,167,7.2,[887,166,3],'Flag and cube','Round the flag, dive in through the top, out the side.'],
+[12,633,200,6.2,[605,220,1.5],'Flag','Right turn.'],
+[13,528,83,6.2,[516,49,1.6],'Flag','Hairpin at the far end.'],
+[14,315,295,6.9,[315,292,0.9],'Double gate','In through the bottom gate, up and around, back out through the top gate.'],
+[15,200,499,6.9,[200,497,2.7],'Double gate','Straight from the top of 14 into the top gate, around, then through the bottom gate from the same side.'],
+[16,190,760,5.2,[190,757,1.2],'Gate','Through, then the straight to the start gate.'],
+[17,408,782.6,6.6,[408,782.6,2.2],'Filled obstacle','Over the 1 m obstacle behind the start blocks.']];
+
+/* ---------- Scene ---------- */
+const scene=new THREE.Scene();
+scene.fog=new THREE.FogExp2(0x0a1520,0.0024);
+const camera=new THREE.PerspectiveCamera(42,1,0.3,600);
+const HOME=new THREE.Vector3(8,64,66), HOMET=new THREE.Vector3(3,0,1);
+camera.position.copy(HOME);
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.target.copy(HOMET); controls.enableDamping=true; controls.dampingFactor=.08;
+controls.enableZoom=false;controls.enablePan=false;controls.minDistance=8; controls.maxDistance=270; controls.maxPolarAngle=Math.PI*.495; controls.update();
+
+const C=h=>new THREE.Color(h);
+const ramp=(function(){const st=[[1,C('#0f52ff')],[2,C('#6f97ff')],[3.3,C('#c9d8ff')],[4.6,C('#ffffff')]];
+ return function(h){ if(h<=st[0][0])return st[0][1].clone(); for(let i=1;i<st.length;i++){ if(h<=st[i][0]){const t=(h-st[i-1][0])/(st[i][0]-st[i-1][0]); return st[i-1][1].clone().lerp(st[i][1],t);} } return st[3][1].clone(); };})();
+
+function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t;}
+
+// Hall floor and the pitch with its real markings (20 px per metre).
+(function(){
+ const apron=new THREE.Mesh(new THREE.PlaneGeometry(HALL.l,HALL.w),new THREE.MeshBasicMaterial({color:0x0d1a28}));
+ apron.rotation.x=-Math.PI/2; apron.position.y=-.02; scene.add(apron);
+ const tex=canvasTex(2000,1280,function(g,w,h){
+  const k=20;
+  for(let i=0;i<20;i++){g.fillStyle=i%2?'#18293e':'#152437';g.fillRect(i*5*k,0,5*k,h);}
+  const v=g.createRadialGradient(w/2,h/2,200,w/2,h/2,1150);v.addColorStop(0,'rgba(15,82,255,.13)');v.addColorStop(1,'rgba(0,0,0,.35)');g.fillStyle=v;g.fillRect(0,0,w,h);
+  g.strokeStyle='rgba(255,255,255,.42)';g.lineWidth=3;g.lineCap='butt';
+  g.strokeRect(1.5,1.5,w-3,h-3);
+  g.beginPath();g.moveTo(w/2,0);g.lineTo(w/2,h/2-LOGO.h/2*k-14);g.moveTo(w/2,h/2+LOGO.h/2*k+14);g.lineTo(w/2,h);g.stroke();
+  g.beginPath();g.arc(w/2,h/2,9.15*k,0,7);g.stroke();
+  g.fillStyle='rgba(255,255,255,.42)';
+  [0,1].forEach(function(s){const x0=s?w:0,d=s?-1:1;
+   g.strokeRect(Math.min(x0,x0+d*16.5*k),h/2-20.16*k,16.5*k,40.32*k);
+   g.strokeRect(Math.min(x0,x0+d*5.5*k),h/2-9.16*k,5.5*k,18.32*k);
+   g.beginPath();g.arc(x0+d*11*k,h/2,4,0,7);g.fill();
+   g.beginPath();g.arc(x0+d*11*k,h/2,9.15*k,s?Math.PI-.925:-.925,s?Math.PI+.925:.925);g.stroke();
+  });
+  g.lineWidth=2;g.strokeStyle='rgba(255,255,255,.42)';g.strokeRect((LAND.x+50-LAND.s/2)*k,(LAND.z+32-LAND.s/2)*k,LAND.s*k,LAND.s*k); // landing spot
+  g.lineWidth=4;g.strokeStyle='rgba(197,213,220,.9)';const sx=w-60-10*k;g.beginPath();g.moveTo(sx,h-70);g.lineTo(sx+10*k,h-70);g.moveTo(sx,h-82);g.lineTo(sx,h-58);g.moveTo(sx+10*k,h-82);g.lineTo(sx+10*k,h-58);g.stroke();
+  g.fillStyle='rgba(197,213,220,.9)';g.font='600 26px "Archivo","Arial Narrow",Arial,sans-serif';g.fillText('10 M',sx+16,h-88);
+ });
+ const pitch=new THREE.Mesh(new THREE.PlaneGeometry(100,64),new THREE.MeshBasicMaterial({map:tex}));
+ pitch.rotation.x=-Math.PI/2; scene.add(pitch);
+ // sponsor marks painted on the turf in the same paint as the pitch lines: mask, width in metres, centre x and z
+ function paintMark(mask,wM,x,z){const parts=mask.split(':'),dim=parts[0].split('x').map(Number),mw=dim[0],mh=dim[1];
+  const lt=canvasTex(mw*2,mh*2,function(g){const c=document.createElement('canvas');c.width=mw;c.height=mh;const cg2=c.getContext('2d'),im=cg2.createImageData(mw,mh);let pos=0,on=0;
+   parts[1].split('.').forEach(function(r){const n=parseInt(r,36);if(on)for(let i=pos;i<pos+n;i++){im.data[i*4]=im.data[i*4+1]=im.data[i*4+2]=im.data[i*4+3]=255;}pos+=n;on^=1;});
+   cg2.putImageData(im,0,0);g.imageSmoothingEnabled=true;g.drawImage(c,0,0,mw*2,mh*2);});
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(wM,wM*mh/mw),new THREE.MeshBasicMaterial({map:lt,transparent:true,opacity:.42,depthWrite:false}));
+  m.rotation.x=-Math.PI/2;m.position.set(x,.015,z);scene.add(m);}
+ paintMark(VCI_MASK,LOGO.w,0,0);          // centre circle
+ paintMark(NORD_MASK,11,-11,13.5);        // inside the big left-hand sweeper
+ paintMark(HOBI_MASK,11.5,22,-26.5);      // far side between 12 and 13, a touch larger than NordRC
+ paintMark(MLY_MASK,11,-21,-22);           // Eesti Mudellennu Ühendus, far side, between the spectator net and 14
+ // The hall itself, true to size and see-through: floor edge, columns, eaves, rafters up to the ridge.
+ const hx=HALL.l/2,hz=HALL.w/2,E=HALL.eave,R=HALL.ridge,pts=[];
+ [[-hx,-hz,hx,-hz],[hx,-hz,hx,hz],[hx,hz,-hx,hz],[-hx,hz,-hx,-hz]].forEach(function(q){pts.push(q[0],0,q[1],q[2],0,q[3],q[0],E,q[1],q[2],E,q[3]);});
+ pts.push(-hx,R,0,hx,R,0);
+ for(let i=0;i<=14;i++){const x=-hx+HALL.l*i/14;pts.push(x,0,-hz,x,E,-hz,x,0,hz,x,E,hz,x,E,-hz,x,R,0,x,E,hz,x,R,0);}
+ const cg=new THREE.BufferGeometry();cg.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
+ scene.add(new THREE.LineSegments(cg,new THREE.LineBasicMaterial({color:0xc5d5dc,transparent:true,opacity:.16})));
+ const wm=new THREE.MeshBasicMaterial({color:0x6f97ff,transparent:true,opacity:.035,side:THREE.DoubleSide,depthWrite:false});
+ [[HALL.l,0,-hz,0],[HALL.l,0,hz,0],[HALL.w,-hx,0,1],[HALL.w,hx,0,1]].forEach(function(q){const m=new THREE.Mesh(new THREE.PlaneGeometry(q[0],E),wm);m.position.set(q[1],E/2,q[2]);if(q[3])m.rotation.y=Math.PI/2;scene.add(m);});
+ // Service building: see-through block with its outline
+ const sh=new THREE.Shape();ANNEX.forEach(function(q,i){if(i)sh.lineTo(q[0],-q[1]);else sh.moveTo(q[0],-q[1]);});sh.closePath();
+ const ag=new THREE.ExtrudeGeometry(sh,{depth:4,bevelEnabled:false});
+ const am=new THREE.Mesh(ag,new THREE.MeshBasicMaterial({color:0x6f97ff,transparent:true,opacity:.1,side:THREE.DoubleSide,depthWrite:false}));am.rotation.x=-Math.PI/2;scene.add(am);
+ const ae=new THREE.LineSegments(new THREE.EdgesGeometry(ag),new THREE.LineBasicMaterial({color:0xc5d5dc,transparent:true,opacity:.45}));ae.rotation.x=-Math.PI/2;scene.add(ae);
+ // The stretch of end wall the two buildings share: the doors between them are somewhere along it
+ const dz0=ANNEX[ANNEX.length-1][1],dz1=ANNEX[0][1];
+ const dw=new THREE.Mesh(new THREE.PlaneGeometry(dz1-dz0,2.4),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.22,side:THREE.DoubleSide,depthWrite:false}));dw.rotation.y=Math.PI/2;dw.position.set(-hx,1.2,(dz0+dz1)/2);scene.add(dw);
+})();
+
+/* ---------- Racing line ---------- */
+// LAP is the hand-traced line. Before drawing it is relaxed like a springy rod, so it flows without corners.
+// It is held only where it must not move: every pass through or over a gate and the obstacle is squared to that
+// gate and kept, the dive stays inside the cube, and the line keeps 1.3 m clear of each flag.
+const curve=(function(){
+ const raw=new THREE.CatmullRomCurve3(LAP.map(p=>new THREE.Vector3(X(p[0]),p[2],Z(p[1]))),true,'centripetal');raw.arcLengthDivisions=3000;
+ const M=900,pts=raw.getSpacedPoints(M);pts.pop();const step=raw.getLength()/M,fixed=new Uint8Array(M);
+ function hold(axis,c,lo,hi){for(let i=0;i<M;i++){const j=(i+1)%M,a=pts[i],b=pts[j],av=axis==='x'?a.x:a.z,bv=axis==='x'?b.x:b.z;
+  if(av===bv||(av-c)*(bv-c)>0)continue;const t=(c-av)/(bv-av),o=axis==='x'?a.z+(b.z-a.z)*t:a.x+(b.x-a.x)*t;if(o<=lo||o>=hi)continue;
+  const y=a.y+(b.y-a.y)*t,d=Math.sign(bv-av)*step/2;
+  if(axis==='x'){a.set(c-d,y,o);b.set(c+d,y,o);}else{a.set(o,y,c-d);b.set(o,y,c+d);}fixed[i]=fixed[j]=1;}}
+ GATES.forEach(function(G){const r=G.w/2+.6;if(G.fly==='x')hold('x',X(G.x),Z(G.y)-r,Z(G.y)+r);else hold('z',Z(G.y),X(G.x)-r,X(G.x)+r);});
+ hold('x',X(HURDLE.x),Z(HURDLE.y)-HURDLE.w/2,Z(HURDLE.y)+HURDLE.w/2);
+ for(let i=0;i<M;i++){const q=pts[i];if(q.x>X(CUBE.x0)&&q.x<X(CUBE.x1)&&q.z>Z(CUBE.y0)&&q.z<Z(CUBE.y1))fixed[i]=1;}
+ const fl=FLAGS.map(f=>[X(f[0]),Z(f[1])]),L=new Float32Array(M*3),T=.03,B=.42;
+ for(let it=0;it<SMOOTH;it++){
+  for(let i=0;i<M;i++){const a=pts[(i+M-1)%M],b=pts[(i+1)%M],q=pts[i];L[i*3]=(a.x+b.x)/2-q.x;L[i*3+1]=(a.y+b.y)/2-q.y;L[i*3+2]=(a.z+b.z)/2-q.z;}
+  for(let i=0;i<M;i++){if(fixed[i])continue;const q=pts[i],u=((i+M-1)%M)*3,v=((i+1)%M)*3,k=i*3;
+   q.x+=T*L[k]-B*((L[u]+L[v])/2-L[k]);q.y+=T*L[k+1]-B*((L[u+1]+L[v+1])/2-L[k+1]);q.z+=T*L[k+2]-B*((L[u+2]+L[v+2])/2-L[k+2]);
+   if(q.y<.6)q.y=.6;
+   for(const f of fl){const dx=q.x-f[0],dz=q.z-f[1],r=Math.hypot(dx,dz);if(r<1.3&&r>.001){const g=(1.3-r)/r;q.x+=dx*g;q.z+=dz*g;}}}}
+ const c=new THREE.CatmullRomCurve3(pts,true,'centripetal');c.arcLengthDivisions=4000;return c;
+})();
+const N=1500, SP=curve.getSpacedPoints(N), lapLen=curve.getLength();
+document.getElementById('lapLen').textContent='≈ '+Math.round(lapLen/5)*5+' m';
+function colourTube(geo){const pos=geo.attributes.position,col=new Float32Array(pos.count*3);for(let i=0;i<pos.count;i++){const c=ramp(pos.getY(i));col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b;}geo.setAttribute('color',new THREE.BufferAttribute(col,3));return geo;}
+scene.add(new THREE.Mesh(colourTube(new THREE.TubeGeometry(curve,N,.085,8,true)),new THREE.MeshBasicMaterial({vertexColors:true})));
+scene.add(new THREE.Mesh(colourTube(new THREE.TubeGeometry(curve,N,.22,8,true)),new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.16,blending:THREE.AdditiveBlending,depthWrite:false})));
+(function(){ // light curtain down to the turf, plus the ground trace
+ const pos=[],col=[],idx=[],gp=[];
+ for(let i=0;i<=N;i++){const p=SP[i],c=ramp(p.y);pos.push(p.x,p.y,p.z,p.x,.03,p.z);col.push(c.r*.7,c.g*.7,c.b*.7,c.r*.08,c.g*.08,c.b*.08);gp.push(p.x,.04,p.z);
+  if(i<N){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);
+ scene.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide})));
+ const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(gp,3));
+ scene.add(new THREE.Line(lg,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.3})));
+})();
+
+/* ---------- Gates, cube, flags ---------- */
+const ICE=new THREE.MeshBasicMaterial({color:0xffffff});
+const GLOW=new THREE.MeshBasicMaterial({color:0x2f6bff,transparent:true,opacity:.34,blending:THREE.AdditiveBlending,depthWrite:false});
+const BLUE=new THREE.MeshBasicMaterial({color:0xff7a1a}); // timing gate frame: orange
+const BGLOW=new THREE.MeshBasicMaterial({color:0xff6a00,transparent:true,opacity:.45,blending:THREE.AdditiveBlending,depthWrite:false});
+function bar(g,sx,sy,sz,x,y,z,m,gm){const b=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);b.position.set(x,y,z);g.add(b);
+ const o=new THREE.Mesh(new THREE.BoxGeometry(sx+.26,sy+.26,sz+.26),gm);o.position.copy(b.position);g.add(o);}
+GATES.forEach(function(G){
+ const g=new THREE.Group(),H=G.w,t=.1,m=G.timing?BLUE:ICE,gm=G.timing?BGLOW:GLOW,w=G.w;
+ const n=G.stack||1,HH=H*n; // a double gate is two openings stacked: one frame twice as tall with a bar between them
+ bar(g,t,HH,t,-w/2,HH/2,0,m,gm);bar(g,t,HH,t,w/2,HH/2,0,m,gm);for(let k=1;k<=n;k++)bar(g,w+t,t,t,0,H*k,0,m,gm);
+ if(G.timing){const tx=canvasTex(512,96,function(c,W,Hh){c.fillStyle='#f26a00';c.fillRect(0,0,W,Hh);c.fillStyle='#ffffff';c.font='700 50px "Archivo","Arial Narrow",Arial,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('START · FINISH',W/2,Hh/2+4);});
+  const bm=new THREE.MeshBasicMaterial({map:tx});[0,Math.PI].forEach(function(r){const b=new THREE.Mesh(new THREE.PlaneGeometry(2.4,.45),bm);b.position.set(0,H+.36,r?-.012:.012);b.rotation.y=r;g.add(b);});}
+ g.position.set(X(G.x),0,Z(G.y)); if(G.fly==='x')g.rotation.y=Math.PI/2; scene.add(g);
+});
+(function(){ // cube: frame, closed north, south and east faces; open top and west side
+ const x0=X(CUBE.x0),x1=X(CUBE.x1),z0=Z(CUBE.y0),z1=Z(CUBE.y1),h=CUBE.h,g=new THREE.Group(),t=.1,cx=(x0+x1)/2,cz=(z0+z1)/2,sx=x1-x0,sz=z1-z0;
+ [[x0,z0],[x1,z0],[x0,z1],[x1,z1]].forEach(p=>bar(g,t,h,t,p[0],h/2,p[1],ICE,GLOW));
+ [0,h].forEach(function(y){bar(g,sx,t,t,cx,y+(y?0:.07),z0,ICE,GLOW);bar(g,sx,t,t,cx,y+(y?0:.07),z1,ICE,GLOW);bar(g,t,t,sz,x0,y+(y?0:.07),cz,ICE,GLOW);bar(g,t,t,sz,x1,y+(y?0:.07),cz,ICE,GLOW);});
+ const pm=new THREE.MeshBasicMaterial({color:0x6f97ff,transparent:true,opacity:.12,side:THREE.DoubleSide,depthWrite:false});
+ let p=new THREE.Mesh(new THREE.PlaneGeometry(sx,h),pm);p.position.set(cx,h/2,z0);g.add(p);
+ p=new THREE.Mesh(new THREE.PlaneGeometry(sx,h),pm);p.position.set(cx,h/2,z1);g.add(p);
+ p=new THREE.Mesh(new THREE.PlaneGeometry(sz,h),pm);p.rotation.y=Math.PI/2;p.position.set(x1,h/2,cz);g.add(p);
+ scene.add(g);
+})();
+(function(){ // filled 1 m obstacle behind the start blocks
+ // both long faces carry the race name the way the race page sets it: Archivo bold capitals, white on the royal blue
+ const face=canvasTex(1152,320,function(c,W,H){c.fillStyle='#153cc8';c.fillRect(0,0,W,H);c.fillStyle='#ffffff';c.textAlign='center';c.textBaseline='middle';
+  let px=150;do{px-=2;c.font='700 '+px+'px "Archivo","Arial Narrow",Arial,sans-serif';}while(c.measureText('ARCTIC MADNESS').width>W*.86);
+  try{c.letterSpacing='-0.01em';}catch(e){}
+  c.fillText('ARCTIC MADNESS',W/2,H/2+px*.04);});
+ const fm=new THREE.MeshBasicMaterial({map:face}),bm=new THREE.MeshBasicMaterial({color:0x153cc8});
+ const m=new THREE.Mesh(new THREE.BoxGeometry(HURDLE.d,HURDLE.h,HURDLE.w),[fm,fm,bm,bm,bm,bm]);m.position.set(X(HURDLE.x),HURDLE.h/2,Z(HURDLE.y));scene.add(m);
+ const e=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),new THREE.LineBasicMaterial({color:0xffffff}));e.position.copy(m.position);scene.add(e);
+})();
+const flags=[];
+(function(){ // feather flags in the Estonian tricolour
+ const tx=canvasTex(64,256,function(c,w,h){c.fillStyle='#1d7fe6';c.fillRect(0,0,w,h/3);c.fillStyle='#0b0f14';c.fillRect(0,h/3,w,h/3);c.fillStyle='#f4fbff';c.fillRect(0,2*h/3,w,h/3);});
+ const sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(.78,.25);sh.lineTo(.84,2.5);sh.quadraticCurveTo(.8,3.35,0,3.5);sh.lineTo(0,0);
+ const fg=new THREE.ShapeGeometry(sh,10);const uv=fg.attributes.uv;for(let i=0;i<uv.count;i++){uv.setXY(i,uv.getX(i)/.84,uv.getY(i)/3.5);}
+ const fm=new THREE.MeshBasicMaterial({map:tx,side:THREE.DoubleSide});
+ const em=new THREE.LineBasicMaterial({color:0xc5d5dc,transparent:true,opacity:.55});
+ const pm=new THREE.MeshBasicMaterial({color:0xc5d5dc});
+ FLAGS.forEach(function(f,i){const g=new THREE.Group();
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.03,.04,5,6),pm);pole.position.y=2.5;g.add(pole);
+  const cloth=new THREE.Mesh(fg,fm);cloth.position.y=1;cloth.scale.y=4/3.5;g.add(cloth);
+  const edge=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(sh.getPoints(10)),em);edge.position.y=1;edge.scale.y=4/3.5;g.add(edge);
+  const base=new THREE.Mesh(new THREE.CircleGeometry(.45,20),new THREE.MeshBasicMaterial({color:0x6f97ff,transparent:true,opacity:.25}));base.rotation.x=-Math.PI/2;base.position.y=.035;g.add(base);
+  g.position.set(X(f[0]),0,Z(f[1]));g.rotation.y=i*2.1;g.userData.r0=g.rotation.y;g.userData.ph=i*1.7;scene.add(g);flags.push(g);});
+})();
+
+/* ---------- Start pad, pilots, safety net ---------- */
+(function(){
+ const pad=new THREE.Mesh(new THREE.BoxGeometry(1,.16,PAD.w),new THREE.MeshBasicMaterial({color:0xc5d5dc}));pad.position.set(X(PAD.x),.08,Z(PAD.y));scene.add(pad);
+ const gap=PAD.w/PAD.n;for(let i=0;i<PAD.n;i++){const d=new THREE.Mesh(new THREE.BoxGeometry(.3,.1,.3),new THREE.MeshBasicMaterial({color:0x0f52ff}));d.position.set(X(PAD.x),.22,Z(PAD.y)-PAD.w/2+gap*(i+.5));scene.add(d);}
+ function groundText(txt,w,h,x,z,col,turn,plain){const cw=1024,ch=Math.round(1024*h/w);const t=canvasTex(cw,ch,function(c,W,H){if(!plain){c.strokeStyle=col;c.lineWidth=6;c.setLineDash([22,14]);c.strokeRect(5,5,W-10,H-10);}c.fillStyle=col;c.textAlign='center';c.textBaseline='middle';
+   let px=Math.round(H*.5);do{px-=2;c.font='700 '+px+'px "Archivo","Arial Narrow",Arial,sans-serif';}while(c.measureText(txt).width>W*(plain?.96:.8));c.fillText(txt,W/2,H/2+px*.04);});
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;if(turn)m.rotation.z=Math.PI/2;m.position.set(x,.05,z);scene.add(m);}
+ const PZ=34.6; // pilots, RD table and their net sit off the pitch, in the run-off between the touchline (32 m) and the wall (37.1 m)
+ groundText(W.pilots,11.2,2.8,X(357),PZ,'#c5d5dc');
+ function netWall(len,h){const g=new THREE.Group(); // safety net: half-metre mesh, a post every six metres or so, top rail
+  const tx=canvasTex(64,64,function(c){c.strokeStyle='#ffffff';c.lineWidth=5;c.strokeRect(0,0,64,64);});tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.repeat.set(len*2,h*2);
+  g.add(new THREE.Mesh(new THREE.PlaneGeometry(len,h),new THREE.MeshBasicMaterial({map:tx,transparent:true,opacity:.5,side:THREE.DoubleSide,depthWrite:false})));
+  const pm=new THREE.MeshBasicMaterial({color:0xffffff}),n=Math.max(2,Math.round(len/6)+1);
+  for(let i=0;i<n;i++){const post=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,h,8),pm);post.position.set(-len/2+len*i/(n-1),0,0);g.add(post);}
+  const rail=new THREE.Mesh(new THREE.BoxGeometry(len,.06,.06),pm);rail.position.y=h/2;g.add(rail);
+  g.position.y=h/2;return g;}
+ const net=netWall(18,3);net.position.x=X(357);net.position.z=32.4;scene.add(net);
+ const cm=new THREE.MeshBasicMaterial({color:0xc5d5dc}),cd=new THREE.MeshBasicMaterial({color:0x8fa3b4});
+ for(let i=0;i<6;i++){const ch=new THREE.Group(); // six pilot chairs, backs to the wall, facing the track
+  const seat=new THREE.Mesh(new THREE.BoxGeometry(.46,.06,.46),cm);seat.position.y=.46;ch.add(seat);
+  const back=new THREE.Mesh(new THREE.BoxGeometry(.46,.5,.06),cm);back.position.set(0,.74,.2);ch.add(back);
+  [[-.2,-.2],[.2,-.2],[-.2,.2],[.2,.2]].forEach(function(q){const leg=new THREE.Mesh(new THREE.BoxGeometry(.04,.44,.04),cd);leg.position.set(q[0],.22,q[1]);ch.add(leg);});
+  ch.position.set(X(357)-4+i*1.6,0,PZ);scene.add(ch);}
+ // race director's table, right of the pilots and behind the same net
+ {const rx=X(357)+5.6+1.9,tb=new THREE.Group();
+  const top=new THREE.Mesh(new THREE.BoxGeometry(1.6,.05,.8),cm);top.position.y=.75;tb.add(top);
+  [[-.72,-.32],[.72,-.32],[-.72,.32],[.72,.32]].forEach(function(q){const leg=new THREE.Mesh(new THREE.BoxGeometry(.05,.73,.05),cd);leg.position.set(q[0],.365,q[1]);tb.add(leg);});
+  tb.position.set(rx,0,PZ);scene.add(tb);groundText('RD',3,2.8,rx,PZ,'#c5d5dc');}
+ // pit and spectator zone with a 3 m net in front of it, on the track side
+ groundText(W.pit,64,ZONE.x1-ZONE.x0,(ZONE.x0+ZONE.x1)/2,0,'rgba(197,213,220,.6)',true);
+ const net2=netWall(64,3);net2.rotation.y=Math.PI/2;net2.position.x=ZONE.x1;scene.add(net2);
+})();
+
+/* ---------- Number labels ---------- */
+const labels=[];
+ELS.forEach(function(e){
+ const t=canvasTex(128,128,function(c){c.beginPath();c.arc(64,64,56,0,7);c.fillStyle='rgba(10,21,32,.94)';c.fill();c.lineWidth=6;c.strokeStyle='#ffffff';c.stroke();c.fillStyle='#ffffff';c.font='700 58px "Archivo","Arial Narrow",Arial,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(String(e[0]),64,68);});
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.scale.set(1.25,1.25,1);s.position.set(X(e[1]),e[3],Z(e[2]));s.renderOrder=10;scene.add(s);labels.push(s);
+ const lg=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(X(e[1]),e[3]-1.25,Z(e[2])),new THREE.Vector3(X(e[1]),2.4,Z(e[2]))]);
+ scene.add(new THREE.Line(lg,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.3})));
+});
+
+/* ---------- Drone ---------- */
+const drone=new THREE.Group();
+(function(){
+ const bm=new THREE.MeshBasicMaterial({color:0xffffff});
+ [Math.PI/4,-Math.PI/4].forEach(function(r){const a=new THREE.Mesh(new THREE.BoxGeometry(1.1,.07,.12),bm);a.rotation.y=r;drone.add(a);});
+ const pm=new THREE.MeshBasicMaterial({color:0xc9d8ff,transparent:true,opacity:.45,side:THREE.DoubleSide});
+ [[.39,.39],[.39,-.39],[-.39,.39],[-.39,-.39]].forEach(function(p){const d=new THREE.Mesh(new THREE.CircleGeometry(.27,16),pm);d.rotation.x=-Math.PI/2;d.position.set(p[0],.06,p[1]);drone.add(d);});
+ const gt=canvasTex(128,128,function(c){const g=c.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.25,'rgba(111,151,255,.7)');g.addColorStop(1,'rgba(15,82,255,0)');c.fillStyle=g;c.fillRect(0,0,128,128);});
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:gt,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));s.scale.set(3.2,3.2,1);drone.add(s);
+ scene.add(drone);
+})();
+
+/* ---------- Track sheet ---------- */
+const list=document.getElementById('list');
+function nearestU(k){const v=new THREE.Vector3(X(k[0]),k[2],Z(k[1]));let b=0,bd=1e9;for(let i=0;i<N;i++){const d=SP[i].distanceToSquared(v);if(d<bd){bd=d;b=i;}}return b/N;}
+const items=ELS.map(function(e){
+ const li=document.createElement('li'),b=document.createElement('button');b.type='button';
+ b.innerHTML='<span class="n"></span><span><span class="what"></span><br><span class="how"></span></span>';
+ b.querySelector('.n').textContent=e[0];b.querySelector('.what').textContent=e[5];b.querySelector('.how').textContent=e[6];
+ li.appendChild(b);list.appendChild(li);
+ const it={li:li,u:nearestU(e[4]),pos:new THREE.Vector3(X(e[1]),1.5,Z(e[2]))};
+ b.addEventListener('click',function(){setView('orbit');flyTo(it.pos);});
+ return it;});
+const byU=items.slice().sort((a,b)=>a.u-b.u);
+let current=null;
+function mark(u){let c=byU[byU.length-1];for(let i=0;i<byU.length;i++){if(byU[i].u<=u+.004)c=byU[i];}
+ if(c!==current){if(current)current.li.classList.remove('on');c.li.classList.add('on');current=c;}}
+
+/* ---------- Camera modes ---------- */
+let view='orbit',playing=!reduce,u=items[0].u-.012,fly=null;
+const fup=new THREE.Vector3(0,1,0); // the FPV camera's up, carried along the line
+const playBtn=document.getElementById('play');
+function setPlay(p){playing=p;playBtn.textContent=p?W.pause:W.play;playBtn.setAttribute('aria-pressed',String(p));}
+setPlay(playing);
+playBtn.addEventListener('click',function(){setPlay(!playing);});
+function setView(v){view=v;document.querySelectorAll('#views [data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===v)));
+ controls.enabled=v!=='fpv';drone.visible=v!=='fpv';camera.up.set(0,1,0);fup.set(0,1,0);size();
+ if(v==='top')fly={t:0,p0:camera.position.clone(),p1:new THREE.Vector3(0,104,.1),a0:controls.target.clone(),a1:new THREE.Vector3(0,0,0)};
+ if(v==='fpv'&&!playing)setPlay(true);}
+document.querySelectorAll('#views [data-view]').forEach(b=>b.addEventListener('click',function(){ if(b.dataset.view==='orbit'&&view!=='orbit'){view='orbit';fly={t:0,p0:camera.position.clone(),p1:HOME.clone(),a0:controls.target.clone(),a1:HOMET.clone()};} setView(b.dataset.view);}));
+function flyTo(p){const dir=camera.position.clone().sub(controls.target);dir.y=0;if(dir.lengthSq()<1)dir.set(1,0,1);dir.normalize();
+ fly={t:0,p0:camera.position.clone(),p1:new THREE.Vector3(p.x+dir.x*27,15,p.z+dir.z*27),a0:controls.target.clone(),a1:p.clone()};}
+const sheet=document.getElementById('sheet'),tog=document.getElementById('toggle');
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
+function setShut(s){sheet.classList.toggle('shut',s);tog.textContent=s?'Show guide':'Hide';tog.setAttribute('aria-expanded',String(!s));size();}
+tog.addEventListener('click',function(){const s=!sheet.classList.contains('shut');setShut(s);store('am-guide-shut',s?'1':'0');});
+// Kit list: counted from the same data the scene is built from.
+const kit=document.getElementById('kit');
+const KIT=[[GATES.reduce((a,G)=>a+(G.timing?0:(G.stack||1)),0),'Gate, 1.8 × 1.8 m','Six single gates, and two stacked pairs for the double gates at 14 and 15.',''],
+ [1,'Start gate, 2 × 2 m','Orange. Start, finish and timing.',''],
+ [1,'Cube, 2 × 2 × 2 m','Open top for the dive, one open side to fly out.',''],
+ [FLAGS.length,'Flag, 5 m','One each at elements 2, 3, 4, 7, 9, 10, 11, 12 and 13.',''],
+ [1,'Filled obstacle, 1 m high','Right behind the start blocks, as wide as the pad. Flown over.',''],
+ [1,'Start pad, 5 m wide','Six quads side by side, facing the start gate.',''],
+ [GATES.reduce((a,G)=>a+(G.stack||1),0)+FLAGS.length+3,'Track pieces to set out','Everything above, without chairs, table, nets or timing gear.','sum'],
+ [1,'Landing spot, 5 × 5 m','A square marked on the turf, 4 m to the right of flag 2.',''],
+ [6,'Pilot chair','In the pilots area, facing the track.',''],
+ [1,'RD table','Right of the pilots, behind the same net.',''],
+ [1,'Pilot net, 3 m high','In front of the chairs and the RD table, 18 m long as drawn.',''],
+ [1,'Spectator net, 3 m high','In front of the pit and spectator area, 64 m across the pitch.','']];
+KIT.forEach(function(k){const li=document.createElement('li');if(k[3])li.className=k[3];
+ li.innerHTML='<span class="q"></span><span><span class="what"></span><br><span class="how"></span></span>';
+ li.querySelector('.q').innerHTML=k[0]+'<small>×</small>';li.querySelector('.what').textContent=k[1];li.querySelector('.how').textContent=k[2];kit.appendChild(li);});
+const tabLap=document.getElementById('tabLap'),tabKit=document.getElementById('tabKit');
+function setTab(t){const k=t==='kit';tabLap.setAttribute('aria-selected',String(!k));tabKit.setAttribute('aria-selected',String(k));list.hidden=k;kit.hidden=!k;}
+tabLap.addEventListener('click',function(){setTab('lap');store('am-guide-tab','lap');});
+tabKit.addEventListener('click',function(){setTab('kit');store('am-guide-tab','kit');});
+if(store('am-guide-tab')==='kit')setTab('kit');
+
+/* ---------- Loop ---------- */
+function size(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=view==='fpv'?(w/h<.8?112:96):(w/h<.8?66:42); // wider lens on a phone held upright, and a wide FPV lens on board
+
+ // keep the track clear of the sheet on wide screens
+ const off=(w>760&&!sheet.classList.contains('shut'))?Math.min(332,w*.3):0;camera.setViewOffset(w+off,h,0,0,w,h);camera.updateProjectionMatrix();}
+new ResizeObserver(size).observe(stage);
+setShut(true);
+const tmp=new THREE.Vector3(),tan=new THREE.Vector3(),ahead=new THREE.Vector3(),acc=new THREE.Vector3(),want=new THREE.Vector3(),cr=new THREE.Vector3(),clock=new THREE.Clock();
+const SPEED=21; // metres per second, about 75 km/h
+function frame(){
+ const dt=Math.min(clock.getDelta(),.05),time=clock.elapsedTime;
+ if(playing)u=(u+dt*SPEED/lapLen)%1; if(u<0)u+=1;
+ curve.getPointAt(u,drone.position);curve.getPointAt((u+.004)%1,ahead);drone.lookAt(ahead);
+ mark(u);
+ if(!reduce)flags.forEach(g=>{g.rotation.y=g.userData.r0+Math.sin(time*1.3+g.userData.ph)*.16;});
+ if(view==='fpv'){ // on board: look where the line goes, and lean the way a quad has to lean to fly it
+  const h=1.5/lapLen;curve.getPointAt((u+2*h)%1,ahead);tan.copy(ahead).sub(drone.position).normalize();
+  curve.getPointAt((u+1-h)%1,tmp);curve.getPointAt((u+h)%1,acc);acc.add(tmp).addScaledVector(drone.position,-2).multiplyScalar(49/2.25); // cornering force at about 7 m/s
+  want.copy(acc);want.y+=9.81;want.addScaledVector(tan,-want.dot(tan)); // thrust has to point this way, so this is the camera's up: banked in turns, upside down over a loop
+  fup.addScaledVector(tan,-fup.dot(tan));if(fup.lengthSq()<1e-6)fup.set(0,1,0);fup.normalize();
+  if(want.lengthSq()>1){want.normalize();const ang=Math.atan2(tan.dot(cr.crossVectors(fup,want)),fup.dot(want));fup.applyAxisAngle(tan,ang*(1-Math.exp(-7*dt)));}
+  camera.position.copy(drone.position).addScaledVector(fup,.6);camera.up.copy(fup);camera.lookAt(tmp.copy(camera.position).add(tan));controls.target.copy(drone.position);}
+ else{ if(fly){fly.t=Math.min(1,fly.t+dt/ (reduce?.001:.9));const k=fly.t<.5?2*fly.t*fly.t:1-Math.pow(-2*fly.t+2,2)/2;
+   camera.position.lerpVectors(fly.p0,fly.p1,k);controls.target.lerpVectors(fly.a0,fly.a1,k);if(fly.t>=1)fly=null;}
+  controls.update();}
+ labels.forEach(s=>{const k=THREE.MathUtils.clamp(camera.position.distanceTo(s.position)/60,.55,1.9);s.scale.set(1.25*k,1.25*k,1);});
+ renderer.render(scene,camera);requestAnimationFrame(frame);}
+renderer.domElement.addEventListener('pointerdown',function(){fly=null;if(view==='top')document.querySelectorAll('#views [data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view==='orbit')));if(view==='top')view='orbit';});
+frame();
+}
+(function(){let done=false;const go=function(){if(!done){done=true;start();}};
+ try{Promise.all([document.fonts.load('700 60px "Archivo"'),document.fonts.load('600 26px "Archivo"')]).then(go,go);}catch(e){go();}
+ setTimeout(go,1800);})();
+</script>
+</body>
+</html>
