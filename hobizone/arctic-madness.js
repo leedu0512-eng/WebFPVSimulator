@@ -1,6 +1,7 @@
 /* The Arctic Madness page: the 3D map (arctic-madness/map.html) and the way in.
  * Part of WebFPVSimulator (HOBIzone's copy), GPLv3 or later. See LICENSE. */
 import { hzLang } from '../src/hobizone/i18n.js';
+import { PLAN_NOTE } from '../src/hobizone/arctic.js';
 
 const WORDS = {
   et: {
@@ -22,6 +23,7 @@ function paint() {
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
   $('intro').textContent = failed ? w.failed : (track ? w.intro(Math.round(track.lapM)) : '');
+  $('plan').textContent = PLAN_NOTE[lang];
   $('map').title = w.plan;
   const src = `/hobizone/arctic-madness/map.html?lang=${lang}`;
   if ($('map').getAttribute('src') !== src) {

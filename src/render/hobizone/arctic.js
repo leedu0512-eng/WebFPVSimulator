@@ -196,6 +196,13 @@ export async function buildArcticHall(scene, colliders, y0, renderer) {
     const gable = new THREE.Shape([new THREE.Vector2(-halfW, eaves), new THREE.Vector2(halfW, eaves), new THREE.Vector2(0, ridge)]);
     put(new THREE.ShapeGeometry(gable), lambert(0xc9d2da, { side: THREE.DoubleSide }), s * halfL, 0, 0).rotation.y = Math.PI / 2;
   }
+  /* The FAI banner on the long wall opposite the pilots, 36 x 7 m. The hand-over has it 0.15 m off the wall; here it
+   * hangs on the hall's columns, which stand 0.4 m out, so they do not cut through it. */
+  const picture = await new THREE.TextureLoader().loadAsync('/hobizone/arctic-madness/back-wall-banner.png');
+  picture.colorSpace = THREE.SRGBColorSpace;
+  picture.anisotropy = Math.min(8, renderer?.capabilities?.getMaxAnisotropy?.() ?? 1);
+  put(new THREE.PlaneGeometry(36, 7), new THREE.MeshBasicMaterial({ map: picture }), X(50), 6.2, Z(fy1 - 0.45));
+
   /* The roof: two slopes, its solid parts in steps just above what is drawn. Nothing of it casts a shadow. */
   const rise = ridge - eaves;
   const slope = Math.hypot(halfW, rise);

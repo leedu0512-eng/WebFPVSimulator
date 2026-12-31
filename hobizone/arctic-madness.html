@@ -11,6 +11,7 @@
 <style>
 #map { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; background: #0a1520; margin-bottom: 20px; }
 @media (max-width: 600px) { #map { aspect-ratio: 4 / 3; } }
+.plan { margin: 0 0 20px; font-size: 14px; }
 .go { grid-template-columns: minmax(0, 320px); }
 </style>
 </head>
@@ -23,6 +24,7 @@
   <h1>Arctic Madness / FAI World Cup Rakvere</h1>
   <p id="intro"></p>
   <iframe id="map"></iframe>
+  <p class="plan" id="plan"></p>
   <div class="go"><a id="fly" hidden></a></div>
 </main>
 <script type="module" src="/hobizone/arctic-madness.js"></script>

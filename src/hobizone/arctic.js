@@ -5,6 +5,8 @@
  *
  * This file is part of WebFPVSimulator (HOBIzone's copy), GPLv3 or later. See LICENSE.
  */
+import { hzLang } from './i18n.js';
+
 export const ARCTIC_SERIES = 'Arctic Madness';
 export const isArctic = (course) => Boolean(course && course.trackClass === 'full' && course.series === ARCTIC_SERIES);
 
@@ -13,6 +15,37 @@ export const ARCTIC_RECORD = { id: 'arctic-madness', name: 'Arctic Madness', ext
 
 /* The hall about the pitch's middle (50, 32), which is the scene's middle. Eaves are an estimate from photos. */
 export const VENUE = { fx: [-6.2, 106.2], fy: [-5.1, 69.1], eaves: 11, ridge: 20 };
+
+/* Janno, 31.12.2026: "in the sim, please add a little disclaimer". The page says the same (hobizone/arctic-madness.js). */
+export const PLAN_NOTE = {
+  et: 'See on raja plaan. Võistluspäeval võib rada sellest veidi erineda, aga mitte oluliselt.',
+  en: 'This is a plan. The actual track on race day may differ slightly, but not significantly.',
+};
+const NOTE_MS = 15000;
+let note = null;
+let noteUntil = 0;
+
+/* The disclaimer in the simulator: the first seconds of a flight and whenever it is paused. */
+export function showPlanNote(on, screen) {
+  if (!on) {
+    if (note) {
+      note.hidden = true;
+    }
+    return;
+  }
+  if (!note) {
+    note = document.createElement('p');
+    note.className = 'hz-plan-note';
+    note.textContent = PLAN_NOTE[hzLang() === 'en' ? 'en' : 'et'];
+    document.body.appendChild(note);
+  }
+  if (screen === 'flight' && !noteUntil) {
+    noteUntil = performance.now() + NOTE_MS;
+    setTimeout(() => note.classList.add('is-over'), NOTE_MS);
+  }
+  note.classList.toggle('is-paused', screen === 'paused');
+  note.hidden = screen !== 'flight' && screen !== 'paused';
+}
 
 /* Janno's own number for a piece ("Gate 14"), the one on his map; he talks in these. */
 export const arcticNumber = (name) => Number(/ (\d+)$/.exec(name || '')?.[1]) || null;

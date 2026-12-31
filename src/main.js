@@ -47,6 +47,7 @@
 import { HOBIZONE, hzBootRedirect, hzMark } from './hobizone/mode.js';
 import { startHzI18n } from './hobizone/i18n.js';
 import { postLap } from './hobizone/board.js';
+import { ARCTIC_RECORD, showPlanNote } from './hobizone/arctic.js';
 import * as THREE from 'three';
 import { buildShell } from './render/shell.js';
 import { applyLook } from './render/look.js';
@@ -1410,6 +1411,7 @@ export async function boot({ loading, bootStart, mapId }) {
    * flight. */
   ui.onScreenChange = () => {
     audio.music.setHouse(view ? view.record : null);   // HOBIzone's copy: a course with its own song
+    showPlanNote(Boolean(view) && view.record === ARCTIC_RECORD, ui.screen);
     if (typeof audio.setMusicContext === 'function') {
       audio.setMusicContext(ui.flying() ? 'flight' : 'menu');
     }
@@ -8434,6 +8436,7 @@ export async function boot({ loading, bootStart, mapId }) {
 
   function adoptLoadedView(keepPlace, stayMode, stayScreen) {
     audio.music.setHouse(view.record);   // HOBIzone's copy: a course with its own song
+    showPlanNote(view.record === ARCTIC_RECORD, ui.screen);
     /* Which lap setting the launch card shows: see lapsForRun. */
     ui.racegowSeat = Boolean(view.racegow);
     /* A new view is a new set of solids, whether or not the place is kept. */

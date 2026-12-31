@@ -211,3 +211,10 @@ body:has(.touch-fly-on) .hz-mark { display: none; }   /* the mark is a child of 
 .touch-fly-on .osd-sticks { padding: 6px 10px 5px; }
 .touch-fly-on .banner { top: 80px; }   /* clear of "No record yet" under the gate plate */
 .touch-rotate { border-radius: 0; background: rgba(0, 0, 0, .85); box-shadow: none; clip-path: var(--hz-cut-s); color: #ff6b00; font: 800 16px/1 var(--hz-label); letter-spacing: .1em; text-transform: uppercase; padding: 12px 18px 10px; }
+
+/* Arctic Madness: the track is a plan (src/hobizone/arctic.js). */
+.hz-plan-note { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 41; margin: 0; width: max-content; max-width: calc(100vw - 24px); box-sizing: border-box; padding: 6px 12px; background: rgba(0, 0, 0, .8); color: #fff; font: 500 14px/1.35 'Archivo', system-ui, sans-serif; text-align: center; pointer-events: none; }
+.hz-plan-note[hidden], .hz-plan-note.is-over:not(.is-paused) { display: none; }
+/* In flight under the take-off hint, clear of the sticks and the weight. */
+.hz-plan-note:not(.is-paused) { bottom: auto; top: 262px; }
+body:has(.touch-fly-on) .hz-plan-note:not(.is-paused) { top: 142px; max-width: 320px; font-size: 13px; }
