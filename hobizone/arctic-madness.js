@@ -7,10 +7,12 @@ const WORDS = {
   et: {
     intro: (m) => `Sellel rajal lennatakse 16. jaanuaril 2027 Rakvere jalgpallihallis. Lendad 5″ rallidrooniga ja ring on ${m} m pikk. Väravatel on samad numbrid mis raja kaardil.`,
     fly: 'Lenda', plan: 'Raja 3D-kaart', failed: 'Raja laadimine ebaõnnestus. Värskenda lehte.',
+    album: 'Kuula albumit „A Minute A Day“ Spotifys',
   },
   en: {
     intro: (m) => `The track for 16 January 2027 in the Rakvere football hall. You fly a 5″ racing drone and a lap is ${m} m long. The gates wear the same numbers as on the track map.`,
     fly: 'Fly', plan: '3D map of the track', failed: 'The track did not load. Refresh the page.',
+    album: 'Listen to the album “A Minute A Day” on Spotify',
   },
 };
 const $ = (id) => document.getElementById(id);
@@ -30,6 +32,7 @@ function paint() {
     $('map').src = src;
   }
   $('fly').textContent = w.fly;
+  $('album').textContent = w.album;
   if (track) {
     $('fly').href = `/index.html?map=custom&craft=5inch&fly=1&lang=${lang}#hz=${track.payload}`;
     $('fly').hidden = false;

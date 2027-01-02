@@ -13,6 +13,9 @@
 @media (max-width: 600px) { #map { aspect-ratio: 4 / 3; } }
 .plan { margin: 0 0 20px; font-size: 14px; }
 .go { grid-template-columns: minmax(0, 320px); }
+.album { margin: 12px 0 0; }
+.album a { display: inline-block; padding: 10px 0; color: #fff; text-underline-offset: 4px; }
+.album a:hover { color: #ff6b00; }
 </style>
 </head>
 <body>
@@ -26,6 +29,7 @@
   <iframe id="map"></iframe>
   <p class="plan" id="plan"></p>
   <div class="go"><a id="fly" hidden></a></div>
+  <p class="album"><a id="album" href="https://open.spotify.com/album/05VYL3qjs85zL7hRBb07QA" target="_blank" rel="noopener"></a></p>
 </main>
 <script type="module" src="/hobizone/arctic-madness.js"></script>
 </body>

@@ -64,7 +64,7 @@ Arctic Madness / FAI World Cup Rakvere (Janno 31.12.2026), a five inch track in 
   `ard-aint-nothin-like-ice-3.mp3` (the Stadium Remix), `thought-i-knew-the-rules-original.mp3`,
   `thought-i-knew-the-rules.mp3` (the L'Aditif Remix), `champ-in-the-snow.mp3`, `a-minute-a-day.mp3`.
   `ARCTIC_RECORD` in `src/hobizone/arctic.js`, `record` on the view, `setHouse` in `src/render/music.js`. The menus and the
-  Music track setting are as before.
+  Music track setting are as before. The way-in page links to the album on Spotify (Janno 02.01.2027).
 - The FAI banner on the back wall is the track chat's picture, `hobizone/arctic-madness/back-wall-banner.png`.
 - The disclaimer that this is a plan (Janno 31.12.2026): `PLAN_NOTE` in `src/hobizone/arctic.js`, on the page under the map and in
   the simulator for the first 15 seconds of a flight and while paused (`showPlanNote`, two calls in `src/main.js`).
